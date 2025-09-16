@@ -6,34 +6,23 @@ import { Sheet, SheetContent, SheetTrigger } from "./sheet";
 
 const Navbar = () => {
   return (
-    <nav className="bg-white shadow-md px-6 py-4 flex justify-between items-center">
-      {/* ESQUERDA: LOGO + MENU */}
+    <nav className="navbar">
       <div className="flex items-center gap-4">
-        {/* MENU SANDUÍCHE */}
         <Sheet>
           <SheetTrigger asChild>
             <button className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors">
-              <Menu size={24} />
+              <Menu size={30} />
             </button>
           </SheetTrigger>
           <SheetContent side="left" className="p-6">
-            <nav className="flex flex-col gap-4">
-              <a
-                href="#equipamentos"
-                className="text-lg font-medium text-blue-700 hover:underline"
-              >
+            <nav className="itens-navbar">
+              <a href="#equipamentos" className="texto-navbar">
                 Catálogo
               </a>
-              <a
-                href="#orcamentos"
-                className="text-lg font-medium text-blue-700 hover:underline"
-              >
+              <a href="#orcamentos" className="texto-navbar">
                 Orçamentos
               </a>
-              <a
-                href="#sobre"
-                className="text-lg font-medium text-blue-700 hover:underline"
-              >
+              <a href="#sobre" className="texto-navbar">
                 Sobre Nós
               </a>
             </nav>
@@ -41,9 +30,7 @@ const Navbar = () => {
         </Sheet>
 
         {/* LOGO / TÍTULO */}
-        <h1 className="text-2xl font-bold text-blue-700">
-          Aluguel de Equipamentos
-        </h1>
+        <h1 className="titulo-aluguel">Aluguel de Equipamentos</h1>
       </div>
 
       {/* DIREITA: CARRINHO */}
