@@ -198,6 +198,92 @@
   margin-top: 1rem;
 }
 
+.espaço-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem;
+  margin: 0;
+  padding-bottom: 6rem;
+}
+
+.caixa-equipamento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  background-color: #ffffff;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.caixa-filtro-nome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0 1rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.texto-catalogo {
+  font-size: 1.5rem;
+  font-weight: 550;
+  color: #000;
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-top: 2rem;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.filtro-categoria {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+  width: 100%;
+}
+
+.caixa-filtro {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+  width: 100%;
+}
+
+.botao-proximo {
+  padding: 0.75rem 1.5rem;
+  background-color: #0070f3;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 90%;
+  max-width: 400px;
+}
+
+.botao-proximo-container {
+  position: fixed;
+  bottom: 1rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 1000;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
