@@ -2,12 +2,16 @@
 
 import React, { useState, useMemo } from "react";
 import { useEquipamentos, Equipamento } from "./hooks/useEquipamentos";
+import Resumo from "./equipamentos/resumo";
 
 const Home = () => {
   const { equipamentos, loading } = useEquipamentos();
 
   // estado de quantidades selecionadas
   const [quantidades, setQuantidades] = useState<Record<number, number>>({});
+
+  // estado da etapa (catálogo ou resumo)
+  const [etapa, setEtapa] = useState<"catalogo" | "resumo">("catalogo");
 
   // filtros
   const [filtroNome, setFiltroNome] = useState("");
@@ -34,6 +38,18 @@ const Home = () => {
       return { ...prev, [id]: novaQtd };
     });
   };
+
+  if (etapa === "resumo") {
+    return (
+      <Resumo
+        equipamentos={equipamentos}
+        quantidades={quantidades}
+        onAlterarQtd={alterarQtd}
+        onVoltar={() => setEtapa("catalogo")}
+        onConfirmar={() => console.log("Confirmado!", quantidades)}
+      />
+    );
+  }
 
   return (
     <main className="p-4 max-w-2xl mx-auto">
@@ -107,10 +123,7 @@ const Home = () => {
 
       {/* botão próximo */}
       <div className="botao-proximo-container">
-        <button
-          onClick={() => console.log("Resumo →", quantidades)}
-          className="botao-proximo"
-        >
+        <button onClick={() => setEtapa("resumo")} className="botao-proximo">
           Próximo →
         </button>
       </div>

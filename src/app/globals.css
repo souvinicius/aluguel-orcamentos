@@ -204,7 +204,7 @@
   gap: 0.8rem;
   padding: 1rem;
   margin: 0;
-  padding-bottom: 6rem;
+  padding-bottom: 8rem;
 }
 
 .caixa-equipamento {
@@ -259,6 +259,16 @@
   width: 100%;
 }
 
+.botao-proximo-container {
+  position: fixed;
+  bottom: 1rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 1000;
+}
+
 .botao-proximo {
   padding: 0.75rem 1.5rem;
   background-color: #0070f3;
@@ -274,14 +284,257 @@
   max-width: 400px;
 }
 
-.botao-proximo-container {
+.botao-voltar {
+  padding: 0.75rem 1.5rem;
+  background-color: #0070f3;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 45%;
+  max-width: 180px;
+  margin-left: 5px;
+}
+
+.botao-confirmar {
+  padding: 0.3rem 1.2rem;
+  background-color: #0070f3;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 45%;
+  max-width: 200px;
+  margin-right: 5px;
+  padding-top: 5px;
+}
+
+.container-botoes {
   position: fixed;
-  bottom: 1rem;
+  bottom: 20px;
   left: 0;
-  right: 0;
+  width: 100%;
   display: flex;
   justify-content: center;
+  gap: 10px;
+  padding: 0 20px;
+}
+
+.total-container {
+  margin-top: 1rem;
+  background: #f9fafb; /* fundo clarinho e neutro */
+  color: #111827; /* quase preto */
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08); /* sombra mais suave e moderna */
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem; /* espaçamento interno entre linhas */
+}
+
+.texto-semdesconto {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: #1c1d1c;
+  text-align: left;
+}
+
+.texto-desconto {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #000000;
+  text-align: left;
+  margin-right: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.caixa-select {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  background-color: #fff;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+.caixa-select:hover {
+  border-color: #9ca3af;
+}
+
+.texto-totalcomdesconto {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1c1d1c;
+  text-align: left;
+  margin-top: 0.6rem;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 0.5rem;
+}
+
+.titulo-modal {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #000;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.input-modal {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 1rem;
+  font-size: 1rem;
+  background-color: #fff;
+  transition: all 0.3s ease;
+  outline: none;
+}
+.input-modal:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.botao-confirmar-modal {
+  padding: 0.4rem 1.2rem;
+  background-color: #10b981;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 45%;
+  max-width: 200px;
+  margin-right: 5px;
+  padding-top: 5px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.botao-cancelar-modal {
+  padding: 0.4rem 1.2rem;
+  background-color: #ef4444;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 45%;
+  max-width: 200px;
+  margin-left: 5px;
+  padding-top: 5px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+/* Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem; /* respiro lateral */
   z-index: 1000;
+}
+
+/* Container */
+.modal-container {
+  background: #fff;
+  color: #222;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Inputs */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-modal {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  transition: border 0.2s;
+}
+
+.input-modal:focus {
+  outline: none;
+  border-color: #2563eb; /* azul */
+}
+
+/* Actions */
+.modal-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* Botões */
+.btn {
+  border: none;
+  border-radius: 1.5rem;
+  border: none;
+  font-weight: 600;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #1e4ed8;
+}
+
+.btn-secondary {
+  background: #2563eb;
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: #d1d5db;
 }
 
 @layer base {
