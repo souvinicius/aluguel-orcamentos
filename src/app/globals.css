@@ -537,6 +537,109 @@
   background: #d1d5db;
 }
 
+.resumo-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px;
+  padding-bottom: 100px;
+}
+
+.resumo-container h1 {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.resumo-section {
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+
+.resumo-section h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.resumo-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.resumo-section ul li {
+  margin-bottom: 6px;
+}
+
+.resumo-tabela {
+  width: 100%;
+  min-width: 600px; /* evita colunas esmagadas demais */
+  border-collapse: collapse;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.resumo-tabela th,
+.resumo-tabela td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: center;
+}
+
+.resumo-tabela th {
+  background: #f0f0f0;
+}
+
+.resumo-totais p {
+  font-size: 16px;
+  margin: 6px 0;
+}
+
+.resumo-actions {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.resumo-actions button {
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.resumo-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.resumo-tabela th {
+  background: #0070f3;
+  color: #fff;
+  font-weight: 600;
+  padding: 12px;
+}
+
+.resumo-tabela td {
+  padding: 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.resumo-tabela tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+.resumo-section {
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import { Equipamento } from "../hooks/useEquipamentos";
 import ModalConfirmacao from "./ModalConfirmacao";
+import { useRouter } from "next/navigation";
 
 interface ResumoProps {
   equipamentos: Equipamento[];
@@ -34,6 +35,8 @@ const Resumo: React.FC<ResumoProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const totalComDesconto = desconto > 0 ? total * (1 - desconto / 100) : total;
+
+  const router = useRouter();
 
   return (
     <main className="p-4 max-w-2xl mx-auto">
@@ -121,9 +124,31 @@ const Resumo: React.FC<ResumoProps> = ({
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           onConfirm={(data) => {
-            console.log("Dados do aluguel:", data);
-            onConfirmar();
-            setIsModalOpen(false);
+            // monta objeto final com tudo
+            const pedidoFinal = {
+              info: {
+                nome: data.solicitador,
+                telefone: data.telefone,
+                projeto: data.projeto,
+                dataSaida: data.dataSaida,
+                dataDevolucao: data.dataProjeto, // ou renomeia se quiser
+                diarias: data.diarias,
+              },
+              equipamentos: selecionados.map((eq) => ({
+                id: eq.id,
+                nome: eq.nome,
+                preco: eq.preco,
+                categoria: eq.categoria,
+                quantidade: quantidades[eq.id],
+              })),
+              desconto,
+            };
+
+            // salva no localStorage
+            localStorage.setItem("pedidoDados", JSON.stringify(pedidoFinal));
+
+            // redireciona para a página de Resumo
+            router.push("/equipamentos/resumao");
           }}
         />
       </div>
