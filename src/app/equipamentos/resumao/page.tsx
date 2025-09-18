@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import GerarPdf from "@/components/ui/GerarPDF";
 
 interface PedidoInfo {
   nome: string;
@@ -47,6 +48,23 @@ export default function ResumoPedidoPage() {
     pedido.desconto > 0
       ? totalSemDesconto * (1 - pedido.desconto / 100)
       : totalSemDesconto;
+
+  const resumo = {
+    solicitador: pedido.info.nome,
+    telefone: pedido.info.telefone,
+    projeto: pedido.info.projeto,
+    dataSaida: pedido.info.dataSaida,
+    dataProjeto: pedido.info.dataDevolucao, // esse campo é o "data do projeto"
+    diarias: pedido.info.diarias,
+    equipamentos: pedido.equipamentos.map((eq) => ({
+      nome: eq.nome,
+      quantidade: eq.quantidade,
+      valor: eq.preco,
+    })),
+    totalSemDesconto,
+    desconto: pedido.desconto > 0 ? totalSemDesconto - totalComDesconto : 0,
+    total: totalComDesconto,
+  };
 
   return (
     <div className="resumo-container animate-fade-in">
@@ -122,12 +140,7 @@ export default function ResumoPedidoPage() {
         <button className="botao-voltar" onClick={() => router.push("/")}>
           Voltar
         </button>
-        <button
-          className="botao-confirmar"
-          onClick={() => alert("Gerar PDF em breve...")}
-        >
-          Gerar PDF
-        </button>
+        <GerarPdf resumo={resumo} />
       </div>
     </div>
   );

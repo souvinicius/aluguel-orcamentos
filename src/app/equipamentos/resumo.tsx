@@ -22,24 +22,30 @@ const Resumo: React.FC<ResumoProps> = ({
   onConfirmar,
 }) => {
   const [desconto, setDesconto] = useState<number>(0);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [diarias, setDiarias] = useState<number>(1);
+
+  const router = useRouter();
 
   const selecionados = equipamentos.filter(
     (eq) => (quantidades[eq.id] || 0) > 0
   );
 
-  const total = selecionados.reduce(
+  // Soma dos equipamentos SEM diárias
+  const totalEquipamentos = selecionados.reduce(
     (acc, eq) => acc + eq.preco * (quantidades[eq.id] || 0),
     0
   );
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  // Multiplica pelo número de diárias
+  const totalComDiarias = totalEquipamentos * diarias;
 
-  const totalComDesconto = desconto > 0 ? total * (1 - desconto / 100) : total;
-
-  const router = useRouter();
+  // Aplica desconto (se houver)
+  const totalFinal =
+    desconto > 0 ? totalComDiarias * (1 - desconto / 100) : totalComDiarias;
 
   return (
-    <main className="p-4 max-w-2xl mx-auto">
+    <main className="resumo-container">
       <h1 className="texto-catalogo">Resumo do Pedido</h1>
 
       {selecionados.length > 0 && (
@@ -73,13 +79,33 @@ const Resumo: React.FC<ResumoProps> = ({
               </li>
             ))}
 
-            {/* Total com desconto */}
-            <div className="total-container text-left space-y-2">
-              <p className="texto-semdesconto">
-                Total sem desconto:{" "}
-                <span className="font-bold">R$ {total.toFixed(2)}</span>
-              </p>
+            {/* Totais e controles */}
+            <div className="total-container text-left space-y-3">
+              {/* Diárias */}
+              <div className="flex items-center gap-3">
+                <label htmlFor="diarias" className="texto-diarias">
+                  Número de diárias:
+                </label>
+                <select
+                  id="diarias"
+                  value={diarias}
+                  onChange={(e) => setDiarias(Number(e.target.value))}
+                  className="caixa-select"
+                >
+                  <option value={1}>1</option>
+                  <option value={2}>2</option>
+                  <option value={3}>3</option>
+                  <option value={4}>4</option>
+                  <option value={5}>5</option>
+                  <option value={6}>6</option>
+                  <option value={7}>7</option>
+                  <option value={10}>10</option>
+                  <option value={15}>15</option>
+                  <option value={30}>30</option>
+                </select>
+              </div>
 
+              {/* Seleção de desconto */}
               <div className="flex items-center gap-2">
                 <label htmlFor="desconto" className="texto-desconto">
                   Aplicar desconto:
@@ -99,9 +125,18 @@ const Resumo: React.FC<ResumoProps> = ({
                 </select>
               </div>
 
+              {/* Total sem desconto */}
+              <p className="texto-semdesconto">
+                Total sem desconto:{" "}
+                <span className="font-bold">
+                  R$ {totalComDiarias.toFixed(2)}
+                </span>
+              </p>
+
+              {/* Total com desconto */}
               {desconto > 0 && (
                 <p className="texto-totalcomdesconto">
-                  Total com desconto: R$ {totalComDesconto.toFixed(2)}
+                  Total com desconto: R$ {totalFinal.toFixed(2)}
                 </p>
               )}
             </div>
@@ -109,7 +144,7 @@ const Resumo: React.FC<ResumoProps> = ({
         </>
       )}
 
-      {/* botões de ação */}
+      {/* Botões de ação */}
       <div className="container-botoes">
         <button onClick={onVoltar} className="botao-voltar bg-gray-500">
           Voltar
@@ -131,8 +166,8 @@ const Resumo: React.FC<ResumoProps> = ({
                 telefone: data.telefone,
                 projeto: data.projeto,
                 dataSaida: data.dataSaida,
-                dataDevolucao: data.dataProjeto, // ou renomeia se quiser
-                diarias: data.diarias,
+                dataDevolucao: data.dataProjeto,
+                diarias,
               },
               equipamentos: selecionados.map((eq) => ({
                 id: eq.id,
@@ -142,12 +177,10 @@ const Resumo: React.FC<ResumoProps> = ({
                 quantidade: quantidades[eq.id],
               })),
               desconto,
+              total: totalFinal,
             };
 
-            // salva no localStorage
             localStorage.setItem("pedidoDados", JSON.stringify(pedidoFinal));
-
-            // redireciona para a página de Resumo
             router.push("/equipamentos/resumao");
           }}
         />

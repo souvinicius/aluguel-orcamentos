@@ -344,19 +344,21 @@
 }
 
 .texto-semdesconto {
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 500;
   color: #1c1d1c;
   text-align: left;
+  white-space: nowrap;
 }
 
 .texto-desconto {
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 500;
   color: #000000;
   text-align: left;
   margin-right: 0.5rem;
   padding-right: 0.5rem;
+  white-space: nowrap;
 }
 
 .caixa-select {
@@ -373,13 +375,14 @@
 }
 
 .texto-totalcomdesconto {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: #1c1d1c;
   text-align: left;
   margin-top: 0.6rem;
   border-top: 1px solid #e5e7eb;
   padding-top: 0.5rem;
+  white-space: nowrap;
 }
 
 .titulo-modal {
@@ -638,6 +641,15 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   margin-bottom: 2rem;
   padding: 1.5rem;
+}
+
+.texto-diarias {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #000000;
+  text-align: left;
+  margin-right: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 @layer base {

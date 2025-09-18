@@ -66,8 +66,32 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
             <input
               type="tel"
               value={telefone}
-              onChange={(e) => setTelefone(e.target.value)}
+              onChange={(e) => {
+                let valor = e.target.value.replace(/\D/g, ""); // só números
+                if (valor.length > 11) valor = valor.slice(0, 11); // limita 11 dígitos (com DDD)
+
+                let formatado = valor;
+                if (valor.length > 2 && valor.length <= 6) {
+                  formatado = `(${valor.slice(0, 2)}) ${valor.slice(2)}`;
+                } else if (valor.length > 6 && valor.length <= 10) {
+                  formatado = `(${valor.slice(0, 2)}) ${valor.slice(
+                    2,
+                    6
+                  )}-${valor.slice(6)}`;
+                } else if (valor.length === 11) {
+                  formatado = `(${valor.slice(0, 2)}) ${valor.slice(
+                    2,
+                    7
+                  )}-${valor.slice(7)}`;
+                } else if (valor.length > 0) {
+                  formatado = `(${valor}`;
+                }
+
+                setTelefone(formatado);
+              }}
               className="input-modal"
+              placeholder="(00) 00000-0000"
+              inputMode="numeric"
             />
           </div>
 
@@ -97,17 +121,6 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
               type="date"
               value={dataProjeto}
               onChange={(e) => setDataProjeto(e.target.value)}
-              className="input-modal"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Quantidade de diárias *</label>
-            <input
-              type="number"
-              min={1}
-              value={diarias}
-              onChange={(e) => setDiarias(Number(e.target.value))}
               className="input-modal"
             />
           </div>
