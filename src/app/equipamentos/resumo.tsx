@@ -99,7 +99,13 @@ const Resumo: React.FC<ResumoProps> = ({
                   <option value={5}>5</option>
                   <option value={6}>6</option>
                   <option value={7}>7</option>
+                  <option value={8}>8</option>
+                  <option value={9}>9</option>
                   <option value={10}>10</option>
+                  <option value={11}>11</option>
+                  <option value={12}>12</option>
+                  <option value={13}>13</option>
+                  <option value={14}>14</option>
                   <option value={15}>15</option>
                   <option value={30}>30</option>
                 </select>
@@ -165,8 +171,9 @@ const Resumo: React.FC<ResumoProps> = ({
                 nome: data.solicitador,
                 telefone: data.telefone,
                 projeto: data.projeto,
+                dataProjeto: data.dataProjeto,
                 dataSaida: data.dataSaida,
-                dataDevolucao: data.dataProjeto,
+                dataDevolucao: data.dataDevolucao,
                 diarias,
               },
               equipamentos: selecionados.map((eq) => ({

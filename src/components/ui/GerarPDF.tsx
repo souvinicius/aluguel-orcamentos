@@ -14,11 +14,12 @@ interface GerarPdfProps {
     projeto?: string;
     dataSaida: string;
     dataProjeto: string;
+    dataDevolucao: string;
     diarias: number;
     equipamentos: { nome: string; quantidade: number; valor: number }[];
     totalSemDesconto: number;
-    desconto: number; // em R$
-    total: number; // já com desconto
+    desconto: number;
+    total: number;
   };
 }
 
@@ -36,6 +37,7 @@ const GerarPdf: React.FC<GerarPdfProps> = ({ resumo }) => {
       projeto,
       dataSaida,
       dataProjeto,
+      dataDevolucao,
       diarias,
       equipamentos,
       totalSemDesconto,
@@ -46,6 +48,31 @@ const GerarPdf: React.FC<GerarPdfProps> = ({ resumo }) => {
     const documentDefinition: Record<string, unknown> = {
       content: [
         // Cabeçalho
+
+        {
+          style: "empresa",
+          margin: [0, 0, 0, 20],
+          table: {
+            widths: ["*"],
+            body: [
+              [
+                {
+                  text: "JCPC SILVA SERVIÇOS DIVERSOS E LOCAÇÃO",
+                  bold: true,
+                  alignment: "center",
+                },
+              ],
+              [
+                {
+                  text: "CNPJ: 27.110.851/0001-43",
+                  alignment: "center",
+                },
+              ],
+            ],
+          },
+          layout: "noBorders",
+        },
+
         {
           text: "ORÇAMENTO DE LOCAÇÃO DE EQUIPAMENTOS",
           style: "header",
@@ -63,6 +90,7 @@ const GerarPdf: React.FC<GerarPdfProps> = ({ resumo }) => {
               ["Projeto:", projeto || "—"],
               ["Data de Saída:", formatarDataBR(dataSaida)],
               ["Data do Projeto:", formatarDataBR(dataProjeto)],
+              ["Data de Devolução:", formatarDataBR(dataDevolucao)],
               ["Número de Diárias:", diarias.toString()],
             ],
           },

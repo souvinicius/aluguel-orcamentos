@@ -7,6 +7,7 @@ interface PedidoInfo {
   nome: string;
   telefone?: string;
   projeto?: string;
+  dataProjeto: string;
   dataSaida: string;
   dataDevolucao: string;
   diarias: number;
@@ -22,6 +23,12 @@ interface PedidoDados {
     quantidade: number;
   }[];
   desconto: number;
+}
+
+function formatarDataBR(data: string) {
+  const d = new Date(data);
+  if (isNaN(d.getTime())) return data;
+  return d.toLocaleDateString("pt-BR", { timeZone: "UTC" });
 }
 
 export default function ResumoPedidoPage() {
@@ -54,7 +61,8 @@ export default function ResumoPedidoPage() {
     telefone: pedido.info.telefone,
     projeto: pedido.info.projeto,
     dataSaida: pedido.info.dataSaida,
-    dataProjeto: pedido.info.dataDevolucao, // esse campo é o "data do projeto"
+    dataProjeto: pedido.info.dataProjeto,
+    dataDevolucao: pedido.info.dataDevolucao,
     diarias: pedido.info.diarias,
     equipamentos: pedido.equipamentos.map((eq) => ({
       nome: eq.nome,
@@ -84,10 +92,15 @@ export default function ResumoPedidoPage() {
             <strong>Projeto:</strong> {pedido.info.projeto || "—"}
           </li>
           <li>
-            <strong>Data Saída:</strong> {pedido.info.dataSaida}
+            <strong>Data Projeto:</strong>{" "}
+            {formatarDataBR(pedido.info.dataProjeto)}
           </li>
           <li>
-            <strong>Data Devolução:</strong> {pedido.info.dataDevolucao}
+            <strong>Data Saída:</strong> {formatarDataBR(pedido.info.dataSaida)}
+          </li>
+          <li>
+            <strong>Data Devolução:</strong>{" "}
+            {formatarDataBR(pedido.info.dataDevolucao)}
           </li>
           <li>
             <strong>Diárias:</strong> {pedido.info.diarias}

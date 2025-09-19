@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { salvarOrcamento } from "../hooks/useOrcamentos";
 
 interface ModalConfirmacaoProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface ModalConfirmacaoProps {
     projeto?: string;
     dataSaida: string;
     dataProjeto: string;
+    dataDevolucao: string;
     diarias: number;
   }) => void;
 }
@@ -26,11 +28,18 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
   const [dataSaida, setDataSaida] = useState("");
   const [dataProjeto, setDataProjeto] = useState("");
   const [diarias, setDiarias] = useState(1);
+  const [dataDevolucao, setDataDevolucao] = useState("");
 
   if (!isOpen) return null;
 
   const handleConfirm = () => {
-    if (!solicitador || !dataSaida || !dataProjeto || !diarias) {
+    if (
+      !solicitador ||
+      !dataSaida ||
+      !dataProjeto ||
+      !dataDevolucao ||
+      !diarias
+    ) {
       alert("Preencha os campos obrigatórios!");
       return;
     }
@@ -40,6 +49,7 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
       projeto: projeto || undefined,
       dataSaida,
       dataProjeto,
+      dataDevolucao,
       diarias,
     });
     onClose();
@@ -121,6 +131,15 @@ const ModalConfirmacao: React.FC<ModalConfirmacaoProps> = ({
               type="date"
               value={dataProjeto}
               onChange={(e) => setDataProjeto(e.target.value)}
+              className="input-modal"
+            />
+          </div>
+          <div className="form-group">
+            <label>Data de Devolução *</label>
+            <input
+              type="date"
+              value={dataDevolucao}
+              onChange={(e) => setDataDevolucao(e.target.value)}
               className="input-modal"
             />
           </div>
