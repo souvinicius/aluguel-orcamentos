@@ -11,6 +11,7 @@ interface Orcamento {
   diarias: number;
   desconto: number;
   valor_total: number;
+  valor_bruto: number;
 }
 
 interface OrcamentoItem {

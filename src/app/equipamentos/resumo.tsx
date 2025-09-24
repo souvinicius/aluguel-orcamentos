@@ -176,6 +176,7 @@ const Resumo: React.FC<ResumoProps> = ({
               diarias,
               desconto,
               valor_total: totalFinal,
+              valor_bruto: totalComDiarias,
             };
 
             const itens = selecionados.map((eq) => ({

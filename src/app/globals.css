@@ -261,7 +261,7 @@
 
 .botao-proximo-container {
   position: fixed;
-  bottom: 1rem;
+  bottom: 3.5rem;
   left: 0;
   right: 0;
   display: flex;
@@ -274,7 +274,7 @@
   background-color: #0070f3;
   color: #fff;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 900;
   border: none;
   border-radius: 1.5rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -282,6 +282,7 @@
   transition: background-color 0.3s ease;
   width: 90%;
   max-width: 400px;
+  margin: 0 auto;
 }
 
 .botao-voltar {
@@ -319,7 +320,7 @@
 
 .container-botoes {
   position: fixed;
-  bottom: 20px;
+  bottom: 50px;
   left: 0;
   width: 100%;
   display: flex;
@@ -760,6 +761,19 @@
   color: #555;
   margin-top: 3rem;
   font-size: 1rem;
+}
+
+.bottom-navigation {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  justify-content: space-between;
+  padding: 2.5px;
 }
 
 @layer base {

@@ -90,6 +90,7 @@ export default function ResumoPedidoPage() {
       diarias: pedido.info.diarias,
       desconto: pedido.desconto,
       valor_total: totalComDesconto,
+      valor_bruto: totalSemDesconto,
     };
 
     const itens = pedido.equipamentos.map((eq) => ({

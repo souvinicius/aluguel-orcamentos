@@ -112,7 +112,7 @@ export function gerarPdf(resumo: Resumo) {
                 style: "currency",
                 currency: "BRL",
               }),
-              (eq.valor * eq.quantidade * diarias).toLocaleString("pt-BR", {
+              (eq.valor * eq.quantidade).toLocaleString("pt-BR", {
                 style: "currency",
                 currency: "BRL",
               }),

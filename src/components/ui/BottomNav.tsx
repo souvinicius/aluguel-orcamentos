@@ -21,7 +21,7 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 w-full bg-white border-t shadow-inner">
+    <nav className="bottom-navigation">
       <ul className="flex justify-around">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
