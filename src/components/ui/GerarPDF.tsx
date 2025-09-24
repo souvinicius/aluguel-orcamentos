@@ -116,7 +116,7 @@ const GerarPdf: React.FC<GerarPdfProps> = ({ resumo }) => {
                   style: "currency",
                   currency: "BRL",
                 }),
-                (eq.valor * eq.quantidade).toLocaleString("pt-BR", {
+                (eq.valor * eq.quantidade * diarias).toLocaleString("pt-BR", {
                   style: "currency",
                   currency: "BRL",
                 }),
@@ -184,10 +184,14 @@ const GerarPdf: React.FC<GerarPdfProps> = ({ resumo }) => {
       defaultStyle: { fontSize: 11 },
     };
 
-    pdfMake.createPdf(documentDefinition).open();
+    pdfMake.createPdf(documentDefinition).download("orcamento.pdf");
   };
 
-  return <Button onClick={handleGerarPdf}>Gerar PDF</Button>;
+  return (
+    <button className="botao-voltar" onClick={handleGerarPdf}>
+      Gerar PDF
+    </button>
+  );
 };
 
 export default GerarPdf;

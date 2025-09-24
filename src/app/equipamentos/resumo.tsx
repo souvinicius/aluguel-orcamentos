@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { Equipamento } from "../hooks/useEquipamentos";
 import ModalConfirmacao from "./ModalConfirmacao";
 import { useRouter } from "next/navigation";
+import { salvarOrcamento } from "../hooks/useOrcamentos";
 
 interface ResumoProps {
   equipamentos: Equipamento[];
@@ -164,31 +165,49 @@ const Resumo: React.FC<ResumoProps> = ({
         <ModalConfirmacao
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          onConfirm={(data) => {
-            // monta objeto final com tudo
+          onConfirm={async (data) => {
             const pedidoFinal = {
-              info: {
-                nome: data.solicitador,
-                telefone: data.telefone,
-                projeto: data.projeto,
-                dataProjeto: data.dataProjeto,
-                dataSaida: data.dataSaida,
-                dataDevolucao: data.dataDevolucao,
-                diarias,
-              },
-              equipamentos: selecionados.map((eq) => ({
-                id: eq.id,
-                nome: eq.nome,
-                preco: eq.preco,
-                categoria: eq.categoria,
-                quantidade: quantidades[eq.id],
-              })),
+              solicitador: data.solicitador,
+              telefone: data.telefone,
+              projeto: data.projeto,
+              data_projeto: data.dataProjeto,
+              data_saida: data.dataSaida,
+              data_devolucao: data.dataDevolucao,
+              diarias,
               desconto,
-              total: totalFinal,
+              valor_total: totalFinal,
             };
 
-            localStorage.setItem("pedidoDados", JSON.stringify(pedidoFinal));
-            router.push("/equipamentos/resumao");
+            const itens = selecionados.map((eq) => ({
+              equipamento_id: eq.id,
+              quantidade: quantidades[eq.id],
+              valor_unitario: eq.preco,
+              subtotal: eq.preco * quantidades[eq.id] * diarias, // já multiplicado pelas diárias
+            }));
+
+            const orcamentoId = await salvarOrcamento(pedidoFinal, itens);
+
+            if (orcamentoId) {
+              localStorage.setItem(
+                "pedidoDados",
+                JSON.stringify({
+                  info: pedidoFinal,
+                  equipamentos: selecionados.map((eq) => ({
+                    id: eq.id,
+                    nome: eq.nome,
+                    preco: eq.preco,
+                    categoria: eq.categoria,
+                    quantidade: quantidades[eq.id],
+                  })),
+                  desconto,
+                  total: totalFinal,
+                })
+              );
+
+              router.push("/equipamentos/resumao");
+            } else {
+              alert("Erro ao salvar o orçamento. Tente novamente.");
+            }
           }}
         />
       </div>
