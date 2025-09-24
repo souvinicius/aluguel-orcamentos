@@ -20,6 +20,41 @@ interface OrcamentoItem {
   subtotal: number;
 }
 
+export const listarOrcamentoCompleto = async (id: number) => {
+  const { data, error } = await supabase
+    .from("orcamentos")
+    .select(
+      `
+      *,
+      orcamentos_itens (
+        equipamento_id, quantidade, valor_unitario, subtotal
+      )
+    `
+    )
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    console.error("Erro ao buscar orçamento completo:", error);
+    return null;
+  }
+  return data;
+};
+
+export const listarOrcamentos = async () => {
+  const { data, error } = await supabase
+    .from("orcamentos")
+    .select("id, solicitador, projeto, data_projeto, valor_total")
+    .order("data_projeto", { ascending: false });
+
+  if (error) {
+    console.error("Erro ao listar orçamentos:", error);
+    return [];
+  }
+
+  return data;
+};
+
 export const salvarOrcamento = async (
   orcamento: Orcamento,
   itens: OrcamentoItem[]

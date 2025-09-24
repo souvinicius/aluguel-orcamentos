@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import GerarPdf from "@/components/ui/GerarPDF";
+import { gerarPdf } from "@/components/ui/GerarPDF";
 import { salvarOrcamento } from "@/app/hooks/useOrcamentos";
 
 interface PedidoInfo {
@@ -102,7 +102,7 @@ export default function ResumoPedidoPage() {
     const orcamentoId = await salvarOrcamento(orcamento, itens);
 
     if (orcamentoId) {
-      GerarPdf({ resumo });
+      gerarPdf(resumo);
       localStorage.removeItem("pedidoDados");
       router.push("/");
     } else {
@@ -190,7 +190,9 @@ export default function ResumoPedidoPage() {
         <button className="botao-voltar" onClick={() => router.push("/")}>
           Voltar
         </button>
-        <GerarPdf resumo={resumo} />
+        <button className="botao-voltar" onClick={() => gerarPdf(resumo)}>
+          Gerar PDF
+        </button>
       </div>
     </div>
   );
