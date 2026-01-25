@@ -1,5 +1,6 @@
 // src/hooks/useOrcamentos.ts
 import { getSupabaseClient } from "../lib/supabaseClient";
+
 const supabase = getSupabaseClient();
 
 interface Orcamento {
