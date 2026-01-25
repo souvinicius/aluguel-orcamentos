@@ -1,4 +1,5 @@
-// src/hooks/useEquipamentos.ts
+"use client";
+
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "../lib/supabaseClient";
 

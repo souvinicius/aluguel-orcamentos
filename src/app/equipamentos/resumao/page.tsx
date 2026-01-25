@@ -1,4 +1,7 @@
 "use client";
+
+export const dynamic = "force-dynamic";
+
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { gerarPdf } from "@/components/ui/GerarPDF";
@@ -50,7 +53,7 @@ export default function ResumoPedidoPage() {
 
   const totalSemDesconto = pedido.equipamentos.reduce(
     (acc, eq) => acc + eq.preco * eq.quantidade * pedido.info.diarias,
-    0
+    0,
   );
 
   const totalComDesconto =

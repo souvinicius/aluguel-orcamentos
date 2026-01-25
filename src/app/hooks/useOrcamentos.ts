@@ -1,4 +1,5 @@
-// src/hooks/useOrcamentos.ts
+"use client";
+
 import { getSupabaseClient } from "../lib/supabaseClient";
 
 const supabase = getSupabaseClient();
