@@ -1,5 +1,6 @@
 // src/hooks/useOrcamentos.ts
-import { supabase } from "../lib/supabaseClient";
+import { getSupabaseClient } from "../lib/supabaseClient";
+const supabase = getSupabaseClient();
 
 interface Orcamento {
   solicitador: string;
@@ -30,7 +31,7 @@ export const listarOrcamentoCompleto = async (id: number) => {
       orcamentos_itens (
         equipamento_id, quantidade, valor_unitario, subtotal
       )
-    `
+    `,
     )
     .eq("id", id)
     .single();
@@ -58,7 +59,7 @@ export const listarOrcamentos = async () => {
 
 export const salvarOrcamento = async (
   orcamento: Orcamento,
-  itens: OrcamentoItem[]
+  itens: OrcamentoItem[],
 ) => {
   const { data: insertedOrc, error: orcError } = await supabase
     .from("orcamentos")
