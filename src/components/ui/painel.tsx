@@ -88,7 +88,9 @@ export function Painel({
             <X className="size-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 pb-4">{children}</div>
+        <div className={cn("overflow-y-auto px-5", rodape ? "pb-4" : "pb-[max(env(safe-area-inset-bottom),1.25rem)]")}>
+          {children}
+        </div>
         {rodape && (
           <div className="border-t px-5 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">{rodape}</div>
         )}

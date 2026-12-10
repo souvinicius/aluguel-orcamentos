@@ -11,6 +11,9 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "Orçamentos de Locação",
   description: "Orçamentos de locação de equipamentos audiovisuais",
+  applicationName: "Orçamentos",
+  appleWebApp: { capable: true, title: "Orçamentos", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

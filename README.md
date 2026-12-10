@@ -11,6 +11,14 @@ Aplicação web (mobile-first) para gerar orçamentos de locação de equipament
 - Orçamento salvo no banco, com página própria (`/orcamento/:id`)
 - PDF do orçamento, inclusive de orçamentos antigos pelo histórico
 
+## ✨ Também
+
+- Gerenciar catálogo (`/equipamentos`): cadastrar, editar preço e desativar equipamentos
+- Status do orçamento (pendente, aprovado, recusado, concluído)
+- Editar, duplicar e excluir orçamentos
+- Enviar no WhatsApp: no celular anexa o PDF; no computador baixa o PDF e abre a conversa
+- Instalável na tela inicial (iPhone: Safari → Compartilhar → Adicionar à Tela de Início)
+
 ## 🔄 Fluxo
 
 1. `/` — escolher equipamentos e quantidades
