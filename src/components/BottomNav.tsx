@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Home as HomeIcon } from "lucide-react";
+import { FileText, Home as HomeIcon, LogOut } from "lucide-react";
+import { useAuth } from "@/features/auth/auth-store";
 
 const ITENS = [
   {
@@ -21,6 +22,11 @@ const ITENS = [
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const sair = useAuth((s) => s.sair);
+
+  const confirmarSaida = () => {
+    if (window.confirm("Sair da conta?")) void sair();
+  };
 
   return (
     <nav className="bottom-navigation" aria-label="Navegação principal">
@@ -42,6 +48,12 @@ export default function BottomNav() {
             </li>
           );
         })}
+        <li className="flex-1">
+          <button onClick={confirmarSaida} className="flex w-full flex-col items-center py-2 text-gray-600">
+            <LogOut size={20} />
+            <span className="text-xs mt-1">Sair</span>
+          </button>
+        </li>
       </ul>
     </nav>
   );

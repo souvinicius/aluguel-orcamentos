@@ -1,5 +1,6 @@
 /**
- * Tipos do banco Supabase — gerados a partir do schema real (projeto jkgkqxqrighmmqbpjxgv).
+ * Tipos do banco Supabase — gerados a partir do schema real (projeto jkgkqxqrighmmqbpjxgv),
+ * já com as mudanças da migration supabase/migrations/20261210060000_fase2_acesso_rls_snapshot.sql.
  * Para regenerar: ferramenta generate_typescript_types do MCP do Supabase, ou
  *   pnpm dlx supabase gen types typescript --project-id jkgkqxqrighmmqbpjxgv
  * Mantenha os aliases `Linha` / `NovaLinha` no final do arquivo.
@@ -36,65 +37,77 @@ export type Database = {
       };
       orcamentos: {
         Row: {
+          criado_em: string | null;
+          criado_por: string | null;
           data_devolucao: string;
           data_projeto: string;
           data_saida: string;
-          desconto: number | null;
+          desconto: number;
           diarias: number;
           id: number;
           projeto: string | null;
           solicitador: string;
           telefone: string | null;
-          valor_bruto: number | null;
-          valor_total: number | null;
+          valor_bruto: number;
+          valor_total: number;
         };
         Insert: {
+          criado_em?: string | null;
+          criado_por?: string | null;
           data_devolucao: string;
           data_projeto: string;
           data_saida: string;
-          desconto?: number | null;
+          desconto?: number;
           diarias: number;
           id?: number;
           projeto?: string | null;
           solicitador: string;
           telefone?: string | null;
-          valor_bruto?: number | null;
-          valor_total?: number | null;
+          valor_bruto: number;
+          valor_total: number;
         };
         Update: {
+          criado_em?: string | null;
+          criado_por?: string | null;
           data_devolucao?: string;
           data_projeto?: string;
           data_saida?: string;
-          desconto?: number | null;
+          desconto?: number;
           diarias?: number;
           id?: number;
           projeto?: string | null;
           solicitador?: string;
           telefone?: string | null;
-          valor_bruto?: number | null;
-          valor_total?: number | null;
+          valor_bruto?: number;
+          valor_total?: number;
         };
         Relationships: [];
       };
       orcamentos_itens: {
         Row: {
-          equipamento_id: number;
+          categoria_equipamento: string | null;
+          equipamento_id: number | null;
           id: number;
+          nome_equipamento: string;
           orcamento_id: number;
           quantidade: number;
           subtotal: number;
           valor_unitario: number;
         };
         Insert: {
-          equipamento_id: number;
+          categoria_equipamento?: string | null;
+          equipamento_id?: number | null;
           id?: number;
+          nome_equipamento: string;
           orcamento_id: number;
           quantidade: number;
           subtotal: number;
           valor_unitario: number;
         };
         Update: {
-          equipamento_id?: number;
+          categoria_equipamento?: string | null;
+          nome_equipamento?: string;
+          equipamento_id?: number | null;
           id?: number;
           orcamento_id?: number;
           quantidade?: number;
@@ -118,9 +131,24 @@ export type Database = {
           },
         ];
       };
+      usuarios_autorizados: {
+        Row: { criado_em: string; email: string };
+        Insert: { criado_em?: string; email: string };
+        Update: { criado_em?: string; email?: string };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      criar_orcamento: {
+        Args: { itens: Json; orcamento: Json };
+        Returns: number;
+      };
+      usuario_autorizado: {
+        Args: never;
+        Returns: boolean;
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

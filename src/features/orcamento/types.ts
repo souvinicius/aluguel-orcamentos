@@ -9,7 +9,10 @@ export interface DadosCliente {
 }
 
 export interface ItemOrcamento {
-  equipamentoId: number;
+  id: number;
+  /** null se o equipamento foi removido do catálogo depois */
+  equipamentoId: number | null;
+  /** nome do equipamento no momento do orçamento */
   nome: string;
   quantidade: number;
   precoDiaria: number;

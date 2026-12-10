@@ -48,7 +48,7 @@ export function DetalhesOrcamento({ id }: { id: string }) {
           </thead>
           <tbody>
             {orcamento.itens.map((item) => (
-              <tr key={item.equipamentoId}>
+              <tr key={item.id}>
                 <td>{item.quantidade}</td>
                 <td>{item.nome}</td>
                 <td>{formatarMoeda(item.precoDiaria)}</td>

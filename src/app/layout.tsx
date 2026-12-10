@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/BottomNav";
 import { CarrinhoHidratador } from "@/features/orcamento/components/CarrinhoHidratador";
+import { ProtecaoAcesso } from "@/features/auth/components/ProtecaoAcesso";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,9 +24,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="pt-BR">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <CarrinhoHidratador />
-        {children}
-        <BottomNav />
+        <ProtecaoAcesso>
+          <CarrinhoHidratador />
+          {children}
+          <BottomNav />
+        </ProtecaoAcesso>
       </body>
     </html>
   );

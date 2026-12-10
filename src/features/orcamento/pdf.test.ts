@@ -14,7 +14,7 @@ const orcamento: Orcamento = {
   },
   diarias: 3,
   descontoPercentual: 10,
-  itens: [{ equipamentoId: 1, nome: "Câmera", quantidade: 2, precoDiaria: 100, subtotal: 600 }],
+  itens: [{ id: 1, equipamentoId: 1, nome: "Câmera", quantidade: 2, precoDiaria: 100, subtotal: 600 }],
   valorBruto: 600,
   valorDesconto: 60,
   valorTotal: 540,

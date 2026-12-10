@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { montarOrcamento } from "./api";
+import { montarOrcamento, parametrosCriarOrcamento } from "./api";
+import { CLIENTE_VAZIO } from "./validacao";
 
 describe("montarOrcamento", () => {
   const linha = {
@@ -14,37 +15,73 @@ describe("montarOrcamento", () => {
     desconto: 10,
     valor_bruto: 500,
     valor_total: 450,
+    criado_em: null,
+    criado_por: null,
   };
 
   const itens = [
-    { id: 1, orcamento_id: 42, equipamento_id: 1, quantidade: 2, valor_unitario: 100, subtotal: 400 },
-    { id: 2, orcamento_id: 42, equipamento_id: 9, quantidade: 1, valor_unitario: 50, subtotal: 100 },
+    {
+      id: 2,
+      orcamento_id: 42,
+      equipamento_id: null,
+      nome_equipamento: "Refletor antigo",
+      categoria_equipamento: "Iluminação",
+      quantidade: 1,
+      valor_unitario: 50,
+      subtotal: 100,
+    },
+    {
+      id: 1,
+      orcamento_id: 42,
+      equipamento_id: 1,
+      nome_equipamento: "Câmera",
+      categoria_equipamento: null,
+      quantidade: 2,
+      valor_unitario: 100,
+      subtotal: 400,
+    },
   ];
 
-  it("limpa sujeira de ponto flutuante e completa valores nulos", () => {
-    const sujo = montarOrcamento({ ...linha, valor_total: 7734.999999999999 }, itens, new Map());
-    expect(sujo.valorTotal).toBe(7735);
-    const nulo = montarOrcamento({ ...linha, valor_bruto: null, valor_total: null, desconto: null }, itens, new Map());
-    expect(nulo.valorBruto).toBe(500);
-    expect(nulo.valorTotal).toBe(500);
-    expect(nulo.valorDesconto).toBe(0);
-  });
-
-  it("usa os valores salvos e converte para o formato das telas", () => {
-    const orc = montarOrcamento(linha, itens, new Map([[1, "Câmera"]]));
+  it("usa os valores e nomes salvos no orçamento, na ordem em que foram adicionados", () => {
+    const orc = montarOrcamento(linha, itens);
     expect(orc.cliente.telefone).toBe("");
     expect(orc.valorDesconto).toBe(50);
-    expect(orc.itens[0]).toEqual({
-      equipamentoId: 1,
-      nome: "Câmera",
-      quantidade: 2,
-      precoDiaria: 100,
-      subtotal: 400,
-    });
+    expect(orc.itens.map((i) => i.nome)).toEqual(["Câmera", "Refletor antigo"]);
+    expect(orc.itens[1].equipamentoId).toBeNull();
   });
 
-  it("não quebra se o equipamento saiu do catálogo", () => {
-    const orc = montarOrcamento(linha, itens, new Map());
-    expect(orc.itens[1].nome).toContain("#9");
+  it("limpa sujeira de ponto flutuante", () => {
+    const orc = montarOrcamento({ ...linha, valor_total: 449.99999999999994 }, itens);
+    expect(orc.valorTotal).toBe(450);
+  });
+});
+
+describe("parametrosCriarOrcamento", () => {
+  const equipamento = { id: 7, nome: "Tripé", categoria: "Suportes", precoDiaria: 35 };
+  const cliente = {
+    ...CLIENTE_VAZIO,
+    solicitador: "  Fulano ",
+    dataSaida: "2026-12-10",
+    dataProjeto: "2026-12-10",
+    dataDevolucao: "2026-12-11",
+  };
+
+  it("envia valores calculados pela regra única", () => {
+    const p = parametrosCriarOrcamento({
+      cliente,
+      diarias: 2,
+      descontoPercentual: 10,
+      itens: [{ equipamento, quantidade: 3 }],
+    });
+    expect(p.orcamento.solicitador).toBe("Fulano");
+    expect(p.orcamento.valor_bruto).toBe(210);
+    expect(p.orcamento.valor_total).toBe(189);
+    expect(p.itens).toEqual([{ equipamento_id: 7, quantidade: 3, subtotal: 210 }]);
+  });
+
+  it("recusa orçamento sem itens", () => {
+    expect(() =>
+      parametrosCriarOrcamento({ cliente, diarias: 1, descontoPercentual: 0, itens: [{ equipamento, quantidade: 0 }] }),
+    ).toThrow(/pelo menos um equipamento/);
   });
 });
