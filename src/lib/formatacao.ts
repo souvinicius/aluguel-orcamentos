@@ -32,6 +32,30 @@ export function formatarTelefone(entrada: string): string {
   return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
 }
 
+/**
+ * Lê um valor em reais digitado pelo usuário: "1.234,56", "35", "35,5", "R$ 18,00", "18.5".
+ * Retorna null se não for um número válido e não negativo.
+ */
+export function lerValorEmReais(texto: string): number | null {
+  let limpo = texto.replace(/[R$\s]/g, "");
+  if (!limpo) return null;
+  if (limpo.includes(",")) {
+    // padrão brasileiro: ponto é milhar (em grupos de 3), vírgula é decimal
+    if (!/^(\d+|\d{1,3}(\.\d{3})+),\d+$/.test(limpo)) return null;
+    limpo = limpo.replace(/\./g, "").replace(",", ".");
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(limpo)) {
+    // "1.234" sem vírgula = mil duzentos e trinta e quatro
+    limpo = limpo.replace(/\./g, "");
+  }
+  if (!/^\d+(\.\d+)?$/.test(limpo)) return null;
+  return Math.round(Number(limpo) * 100) / 100;
+}
+
+/** Valor para preencher um campo de edição: 1234.5 → "1234,50". */
+export function valorParaCampo(valor: number): string {
+  return valor.toFixed(2).replace(".", ",");
+}
+
 export function mensagemDeErro(erro: unknown): string {
   if (erro instanceof Error) return erro.message;
   if (typeof erro === "string") return erro;

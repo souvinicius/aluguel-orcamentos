@@ -1,3 +1,5 @@
+import type { StatusOrcamento } from "./status";
+
 export interface DadosCliente {
   solicitador: string;
   telefone: string;
@@ -23,6 +25,10 @@ export interface ItemOrcamento {
 /** Orçamento completo, no formato usado pelas telas e pelo PDF. */
 export interface Orcamento {
   id: number;
+  /** null em orçamentos antigos, anteriores ao controle de status */
+  status: StatusOrcamento | null;
+  criadoEm: string | null;
+  atualizadoEm: string | null;
   cliente: DadosCliente;
   diarias: number;
   descontoPercentual: number;
@@ -39,4 +45,5 @@ export interface OrcamentoResumo {
   projeto: string;
   dataProjeto: string;
   valorTotal: number;
+  status: StatusOrcamento | null;
 }

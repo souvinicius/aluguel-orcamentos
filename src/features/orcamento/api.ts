@@ -2,6 +2,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import type { Linha } from "@/lib/supabase/database.types";
 import type { Equipamento } from "@/features/catalogo/api";
 import { arredondarCentavos, calcularOrcamento } from "./calculo";
+import { lerStatus, type StatusOrcamento } from "./status";
 import type { DadosCliente, Orcamento, OrcamentoResumo } from "./types";
 
 export interface NovoOrcamento {
@@ -11,8 +12,8 @@ export interface NovoOrcamento {
   itens: { equipamento: Equipamento; quantidade: number }[];
 }
 
-/** Monta os parâmetros da função `criar_orcamento` do banco. Função pura (testável). */
-export function parametrosCriarOrcamento(novo: NovoOrcamento) {
+/** Monta os parâmetros da função `salvar_orcamento` do banco. Função pura (testável). */
+export function parametrosSalvarOrcamento(novo: NovoOrcamento) {
   const calculo = calcularOrcamento(
     novo.itens.map((i) => ({ ...i, precoDiaria: i.equipamento.precoDiaria })),
     novo.diarias,
@@ -45,11 +46,15 @@ export function parametrosCriarOrcamento(novo: NovoOrcamento) {
 }
 
 /**
- * Salva o orçamento e os itens numa única transação no banco (função `criar_orcamento`).
- * O banco confere preços e totais antes de gravar. Retorna o id do orçamento criado.
+ * Cria (sem `idOrcamento`) ou edita (com `idOrcamento`) um orçamento e seus itens,
+ * numa única transação no banco (função `salvar_orcamento`). O banco confere preços
+ * e totais antes de gravar. Retorna o id do orçamento.
  */
-export async function salvarOrcamento(novo: NovoOrcamento): Promise<number> {
-  const { data, error } = await getSupabase().rpc("criar_orcamento", parametrosCriarOrcamento(novo));
+export async function salvarOrcamento(novo: NovoOrcamento, idOrcamento?: number): Promise<number> {
+  const { data, error } = await getSupabase().rpc("salvar_orcamento", {
+    ...parametrosSalvarOrcamento(novo),
+    id_orcamento: idOrcamento,
+  });
   if (error) throw new Error(`Não foi possível salvar o orçamento: ${error.message}`);
   return data;
 }
@@ -62,6 +67,9 @@ export function montarOrcamento(linha: Linha<"orcamentos">, itens: Linha<"orcame
 
   return {
     id: linha.id,
+    status: lerStatus(linha.status),
+    criadoEm: linha.criado_em,
+    atualizadoEm: linha.atualizado_em,
     cliente: {
       solicitador: linha.solicitador,
       telefone: linha.telefone ?? "",
@@ -106,7 +114,7 @@ export async function buscarOrcamento(id: number): Promise<Orcamento> {
 export async function listarOrcamentos(): Promise<OrcamentoResumo[]> {
   const { data, error } = await getSupabase()
     .from("orcamentos")
-    .select("id, solicitador, projeto, data_projeto, valor_total")
+    .select("id, solicitador, projeto, data_projeto, valor_total, status")
     .order("data_projeto", { ascending: false })
     .order("id", { ascending: false });
 
@@ -118,5 +126,18 @@ export async function listarOrcamentos(): Promise<OrcamentoResumo[]> {
     projeto: o.projeto ?? "",
     dataProjeto: o.data_projeto,
     valorTotal: arredondarCentavos(Number(o.valor_total)),
+    status: lerStatus(o.status),
   }));
+}
+
+export async function definirStatusOrcamento(id: number, status: StatusOrcamento): Promise<void> {
+  const { error } = await getSupabase().from("orcamentos").update({ status }).eq("id", id);
+  if (error) throw new Error(`Não foi possível mudar o status: ${error.message}`);
+}
+
+/** Exclui o orçamento e seus itens (os itens saem junto, em cascata). */
+export async function excluirOrcamento(id: number): Promise<void> {
+  const { error, count } = await getSupabase().from("orcamentos").delete({ count: "exact" }).eq("id", id);
+  if (error) throw new Error(`Não foi possível excluir o orçamento: ${error.message}`);
+  if (count === 0) throw new Error(`Orçamento nº ${id} não encontrado.`);
 }

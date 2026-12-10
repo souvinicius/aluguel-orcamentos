@@ -1,5 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { formatarData, formatarMoeda, formatarTelefone } from "./formatacao";
+import { formatarData, formatarMoeda, formatarTelefone, lerValorEmReais, valorParaCampo } from "./formatacao";
+
+describe("lerValorEmReais", () => {
+  it.each([
+    ["35", 35],
+    ["35,5", 35.5],
+    ["1.234,56", 1234.56],
+    ["R$ 18,00", 18],
+    ["18.5", 18.5],
+    ["1.200", 1200],
+    ["0", 0],
+  ])("%s → %s", (texto, esperado) => {
+    expect(lerValorEmReais(texto)).toBe(esperado);
+  });
+
+  it.each(["", "abc", "-5", "12,3,4", "1,2.3"])("recusa %j", (texto) => {
+    expect(lerValorEmReais(texto)).toBeNull();
+  });
+
+  it("valorParaCampo faz o caminho inverso", () => {
+    expect(valorParaCampo(1234.5)).toBe("1234,50");
+    expect(lerValorEmReais(valorParaCampo(1234.5))).toBe(1234.5);
+  });
+});
 
 describe("formatarData", () => {
   it("não volta um dia por causa do fuso", () => {

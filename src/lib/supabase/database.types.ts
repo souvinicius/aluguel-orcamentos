@@ -16,18 +16,21 @@ export type Database = {
     Tables: {
       equipamentos: {
         Row: {
+          ativo: boolean;
           categoria: string | null;
           id: number;
           nome: string;
           preco: number;
         };
         Insert: {
+          ativo?: boolean;
           categoria?: string | null;
           id?: number;
           nome: string;
           preco: number;
         };
         Update: {
+          ativo?: boolean;
           categoria?: string | null;
           id?: number;
           nome?: string;
@@ -37,6 +40,8 @@ export type Database = {
       };
       orcamentos: {
         Row: {
+          atualizado_em: string | null;
+          status: string | null;
           criado_em: string | null;
           criado_por: string | null;
           data_devolucao: string;
@@ -52,6 +57,8 @@ export type Database = {
           valor_total: number;
         };
         Insert: {
+          atualizado_em?: string | null;
+          status?: string | null;
           criado_em?: string | null;
           criado_por?: string | null;
           data_devolucao: string;
@@ -67,6 +74,8 @@ export type Database = {
           valor_total: number;
         };
         Update: {
+          atualizado_em?: string | null;
+          status?: string | null;
           criado_em?: string | null;
           criado_por?: string | null;
           data_devolucao?: string;
@@ -142,6 +151,10 @@ export type Database = {
     Functions: {
       criar_orcamento: {
         Args: { itens: Json; orcamento: Json };
+        Returns: number;
+      };
+      salvar_orcamento: {
+        Args: { id_orcamento?: number; itens: Json; orcamento: Json };
         Returns: number;
       };
       usuario_autorizado: {

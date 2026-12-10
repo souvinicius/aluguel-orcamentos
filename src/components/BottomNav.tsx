@@ -12,7 +12,7 @@ const ITENS = [
     rotulo: "Catálogo",
     href: "/",
     Icone: Package,
-    ativo: (p: string) => p === "/" || p === "/orcamento",
+    ativo: (p: string) => p === "/" || p === "/orcamento" || p.startsWith("/equipamentos"),
   },
   {
     rotulo: "Histórico",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { montarOrcamento, parametrosCriarOrcamento } from "./api";
+import { montarOrcamento, parametrosSalvarOrcamento } from "./api";
 import { CLIENTE_VAZIO } from "./validacao";
 
 describe("montarOrcamento", () => {
@@ -17,6 +17,8 @@ describe("montarOrcamento", () => {
     valor_total: 450,
     criado_em: null,
     criado_por: null,
+    status: "aprovado",
+    atualizado_em: null,
   };
 
   const itens = [
@@ -48,6 +50,7 @@ describe("montarOrcamento", () => {
     expect(orc.valorDesconto).toBe(50);
     expect(orc.itens.map((i) => i.nome)).toEqual(["Câmera", "Refletor antigo"]);
     expect(orc.itens[1].equipamentoId).toBeNull();
+    expect(orc.status).toBe("aprovado");
   });
 
   it("limpa sujeira de ponto flutuante", () => {
@@ -56,8 +59,8 @@ describe("montarOrcamento", () => {
   });
 });
 
-describe("parametrosCriarOrcamento", () => {
-  const equipamento = { id: 7, nome: "Tripé", categoria: "Suportes", precoDiaria: 35 };
+describe("parametrosSalvarOrcamento", () => {
+  const equipamento = { id: 7, nome: "Tripé", categoria: "Suportes", precoDiaria: 35, ativo: true };
   const cliente = {
     ...CLIENTE_VAZIO,
     solicitador: "  Fulano ",
@@ -67,7 +70,7 @@ describe("parametrosCriarOrcamento", () => {
   };
 
   it("envia valores calculados pela regra única", () => {
-    const p = parametrosCriarOrcamento({
+    const p = parametrosSalvarOrcamento({
       cliente,
       diarias: 2,
       descontoPercentual: 10,
@@ -81,7 +84,7 @@ describe("parametrosCriarOrcamento", () => {
 
   it("recusa orçamento sem itens", () => {
     expect(() =>
-      parametrosCriarOrcamento({ cliente, diarias: 1, descontoPercentual: 0, itens: [{ equipamento, quantidade: 0 }] }),
+      parametrosSalvarOrcamento({ cliente, diarias: 1, descontoPercentual: 0, itens: [{ equipamento, quantidade: 0 }] }),
     ).toThrow(/pelo menos um equipamento/);
   });
 });

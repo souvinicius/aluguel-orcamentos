@@ -4,6 +4,9 @@ import type { Orcamento } from "./types";
 
 const orcamento: Orcamento = {
   id: 7,
+  status: "pendente",
+  criadoEm: null,
+  atualizadoEm: null,
   cliente: {
     solicitador: "João da Silva",
     telefone: "",

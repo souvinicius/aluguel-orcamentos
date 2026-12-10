@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, PackageSearch, Search, X } from "lucide-react";
+import { ArrowRight, PackageSearch, Search, Settings2, X } from "lucide-react";
 import { Cabecalho } from "@/components/Cabecalho";
 import { EstadoVazio, MensagemErro } from "@/components/MensagemErro";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,13 @@ export function Catalogo() {
       <Cabecalho
         titulo="Catálogo"
         subtitulo={carregando ? "Carregando..." : `${equipamentos.length} equipamentos`}
+        acao={
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
+            <Link href="/equipamentos">
+              <Settings2 /> Gerenciar
+            </Link>
+          </Button>
+        }
       >
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
