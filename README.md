@@ -100,8 +100,8 @@ Só os e-mails da tabela `usuarios_autorizados` conseguem criar conta e ver dado
 
 O plano grátis do Supabase pausa o projeto depois de 7 dias com pouca atividade no banco
 (o site para até alguém clicar em *Resume project*). Para evitar isso, um agendamento da
-Vercel (`vercel.json`) chama `/api/manter-ativo` todo dia às 9h (Brasília), que faz algumas
-consultas reais pela função `ping()`. Ver em Vercel → projeto → Settings → Cron Jobs.
+Vercel (Schedules, em `vercel.json`) chama `/api/manter-ativo` todo dia às 9h (Brasília), que faz algumas
+consultas reais pela função `ping()`. Ver em Vercel → projeto → Schedules.
 
 Se pausar mesmo assim: Supabase → projeto → **Resume project** (dá para restaurar até 90 dias
 depois da pausa, sem perder dados). Para nunca pausar, o plano Pro do Supabase não tem pausa.
