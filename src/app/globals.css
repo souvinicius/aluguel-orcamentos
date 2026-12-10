@@ -456,9 +456,10 @@
   background: rgba(0, 0, 0, 0.45);
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   padding: 1rem; /* respiro lateral */
-  z-index: 1000;
+  overflow-y: auto; /* formulário maior que a tela (celular) rola */
+  z-index: 1100; /* acima da barra de navegação inferior */
 }
 
 /* Container */
@@ -469,6 +470,7 @@
   padding: 24px;
   max-width: 480px;
   width: 100%;
+  margin: auto 0; /* centraliza quando cabe; senão começa no topo e rola */
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
