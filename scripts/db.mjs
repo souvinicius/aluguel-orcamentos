@@ -62,6 +62,7 @@ async function migrar(soStatus) {
   const aplicadas = new Set(rows.map((r) => r.version));
 
   const arquivos = readdirSync(PASTA_MIGRATIONS).filter((f) => f.endsWith(".sql")).sort();
+  let novas = 0;
   for (const arquivo of arquivos) {
     const [versao, ...resto] = basename(arquivo, ".sql").split("_");
     const nome = resto.join("_");
@@ -80,6 +81,13 @@ async function migrar(soStatus) {
           values ('${versao}', '${nome.replace(/'/g, "''")}', array[]::text[]);`,
     );
     console.log(`→ aplicada ${arquivo}`);
+    novas++;
+  }
+  if (novas > 0) {
+    // A API (PostgREST) guarda o schema em cache: sem isso, funções/colunas novas
+    // só aparecem para o app depois de um tempo.
+    await cliente.query("notify pgrst, 'reload schema'");
+    console.log("↻ cache da API recarregado");
   }
 }
 
