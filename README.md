@@ -70,7 +70,25 @@ pnpm lint        # ESLint
 pnpm build       # build de produção
 ```
 
+## 🗄️ Banco de dados
+
+O schema é versionado em `supabase/migrations/`. Para administrar o banco direto,
+crie um `.env.admin.local` (fora do git) com a connection string do **Session pooler**:
+
+```
+DATABASE_URL=postgresql://postgres.<project-ref>:<senha>@aws-1-sa-east-1.pooler.supabase.com:5432/postgres
+```
+
+```bash
+pnpm db "select count(*) from orcamentos"   # roda um SQL
+pnpm db -f supabase/tests/acesso.sql        # testa as regras de acesso (não grava nada)
+pnpm db:migrate --status                    # migrations aplicadas / pendentes
+pnpm db:migrate                             # aplica as pendentes
+```
+
+Só os e-mails da tabela `usuarios_autorizados` conseguem criar conta e ver dados.
+
 ## 📌 Observações
 
-- Ainda **não há autenticação**; o acesso ao banco é controlado só pelo RLS do Supabase (prevista para a Fase 2).
-- O salvamento do orçamento e dos itens ainda não é uma transação no banco (também Fase 2).
+- Login por e-mail e senha (Supabase Auth), restrito à lista de acesso.
+- O orçamento é salvo pela função `criar_orcamento`, numa única transação.
