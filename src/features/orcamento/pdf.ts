@@ -241,8 +241,8 @@ export function nomeArquivoPdf(orcamento: Orcamento): string {
   return `orcamento-${orcamento.id}${slug ? `-${slug}` : ""}.pdf`;
 }
 
-/** Gera e baixa o PDF. O pdfmake (~2 MB) só é carregado quando necessário. */
-export async function baixarPdf(orcamento: Orcamento): Promise<void> {
+/** Cria o documento pdfmake. A biblioteca (~2 MB) só é carregada quando necessário. */
+async function criarPdf(orcamento: Orcamento) {
   const [{ default: pdfMake }, fontes] = await Promise.all([
     import("pdfmake/build/pdfmake"),
     import("pdfmake/build/vfs_fonts"),
@@ -250,6 +250,17 @@ export async function baixarPdf(orcamento: Orcamento): Promise<void> {
   // Dependendo da versão, o vfs_fonts exporta o vfs direto ou dentro de `.vfs`.
   const modulo = fontes.default ?? fontes;
   pdfMake.vfs = modulo.vfs ?? modulo;
+  return pdfMake.createPdf(montarDocumentoPdf(orcamento));
+}
 
-  pdfMake.createPdf(montarDocumentoPdf(orcamento)).download(nomeArquivoPdf(orcamento));
+/** Gera e baixa o PDF. */
+export async function baixarPdf(orcamento: Orcamento): Promise<void> {
+  (await criarPdf(orcamento)).download(nomeArquivoPdf(orcamento));
+}
+
+/** Gera o PDF como arquivo (para compartilhar). */
+export async function gerarArquivoPdf(orcamento: Orcamento): Promise<File> {
+  const pdf = await criarPdf(orcamento);
+  const blob = await new Promise<Blob>((resolve) => pdf.getBlob(resolve));
+  return new File([blob], nomeArquivoPdf(orcamento), { type: "application/pdf" });
 }

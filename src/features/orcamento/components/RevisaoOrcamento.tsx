@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarRange, Loader2, PackagePlus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarRange, Loader2, PackagePlus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Cabecalho } from "@/components/Cabecalho";
 import { EstadoVazio, MensagemErro } from "@/components/MensagemErro";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ const ORDEM_DOS_CAMPOS: (keyof DadosCliente)[] = [
 export function RevisaoOrcamento() {
   const router = useRouter();
   const { equipamentos, carregando, erro, recarregar } = useEquipamentos();
-  const { quantidades, diarias, descontoPercentual, cliente, hidratado } = useCarrinho();
+  const { quantidades, diarias, descontoPercentual, cliente, editandoId, hidratado } = useCarrinho();
   const { definirQuantidade, definirDiarias, definirDesconto, definirCliente, limpar } = useCarrinho.getState();
 
   const [erros, setErros] = useState<ErrosCliente>({});
@@ -52,6 +52,13 @@ export function RevisaoOrcamento() {
     [equipamentos, quantidades],
   );
   const calculo = calcularOrcamento(selecionados, diarias, descontoPercentual);
+  // Itens no carrinho cujo equipamento foi desativado/removido do catálogo.
+  const indisponiveis = carregando
+    ? []
+    : Object.keys(quantidades)
+        .map(Number)
+        .filter((id) => !equipamentos.some((eq) => eq.id === id));
+  const voltarPara = editandoId ? `/orcamento/${editandoId}` : "/";
   const sugestaoDiarias = diasEntre(cliente.dataSaida, cliente.dataDevolucao);
 
   const atualizarCliente = (campo: keyof DadosCliente, valor: string) => {
@@ -72,7 +79,10 @@ export function RevisaoOrcamento() {
     setSalvando(true);
     setErroAoSalvar(undefined);
     try {
-      const id = await salvarOrcamento({ cliente, diarias, descontoPercentual, itens: selecionados });
+      const id = await salvarOrcamento(
+        { cliente, diarias, descontoPercentual, itens: selecionados },
+        editandoId ?? undefined,
+      );
       setIdSalvo(id);
       limpar();
       router.replace(`/orcamento/${id}`);
@@ -83,20 +93,28 @@ export function RevisaoOrcamento() {
   };
 
   const descartar = () => {
-    if (window.confirm("Descartar este orçamento? Os itens e os dados do cliente serão apagados.")) {
+    const pergunta = editandoId
+      ? `Descartar as alterações do orçamento nº ${editandoId}? Ele continua salvo como estava.`
+      : "Descartar este orçamento? Os itens e os dados do cliente serão apagados.";
+    if (window.confirm(pergunta)) {
       limpar();
-      router.push("/");
+      router.push(voltarPara);
     }
   };
 
   const cabecalho = (
     <Cabecalho
-      titulo="Novo orçamento"
+      titulo={editandoId ? `Editar orçamento nº ${editandoId}` : "Novo orçamento"}
       subtitulo={calculo.linhas.length > 0 ? `${calculo.linhas.length} equipamentos` : undefined}
-      voltarPara="/"
+      voltarPara={voltarPara}
       acao={
-        calculo.linhas.length > 0 && (
-          <Button variant="ghost" size="icon" aria-label="Descartar orçamento" onClick={descartar}>
+        (calculo.linhas.length > 0 || editandoId) && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={editandoId ? "Descartar alterações" : "Descartar orçamento"}
+            onClick={descartar}
+          >
             <Trash2 className="text-muted-foreground" />
           </Button>
         )
@@ -144,6 +162,23 @@ export function RevisaoOrcamento() {
     <>
       {cabecalho}
       <form onSubmit={salvar} noValidate className="pb-com-nav-e-barra mx-auto max-w-2xl space-y-4 px-4 pt-4">
+        {indisponiveis.length > 0 && (
+          <div role="status" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <p className="flex-1">
+              {indisponiveis.length === 1 ? "1 equipamento" : `${indisponiveis.length} equipamentos`} deste orçamento
+              não {indisponiveis.length === 1 ? "está" : "estão"} mais disponível no catálogo e{" "}
+              {indisponiveis.length === 1 ? "ficou" : "ficaram"} de fora.
+            </p>
+            <button
+              type="button"
+              className="font-medium underline"
+              onClick={() => indisponiveis.forEach((id) => definirQuantidade(id, 0))}
+            >
+              Ok
+            </button>
+          </div>
+        )}
         {/* Equipamentos */}
         <Card>
           <CardHeader
@@ -292,7 +327,9 @@ export function RevisaoOrcamento() {
             )}
             <Button type="submit" size="lg" className="w-full" disabled={salvando}>
               {salvando ? <Loader2 className="animate-spin" /> : <PackagePlus />}
-              {salvando ? "Salvando..." : `Salvar orçamento · ${formatarMoeda(calculo.valorTotal)}`}
+              {salvando
+                ? "Salvando..."
+                : `${editandoId ? "Salvar alterações" : "Salvar orçamento"} · ${formatarMoeda(calculo.valorTotal)}`}
             </Button>
           </div>
         </div>

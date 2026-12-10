@@ -12,6 +12,7 @@ import { formatarData, formatarMoeda } from "@/lib/formatacao";
 import { useConsulta } from "@/lib/use-consulta";
 import { buscarOrcamento, listarOrcamentos } from "@/features/orcamento/api";
 import { BotaoPdf } from "@/features/orcamento/components/BotaoPdf";
+import { SeloStatus } from "@/features/orcamento/components/SeloStatus";
 import type { OrcamentoResumo } from "@/features/orcamento/types";
 
 const MESES = [
@@ -99,7 +100,10 @@ export function Historico() {
                     <li key={orc.id} className="relative flex items-center gap-2 pr-2 transition hover:bg-muted/50">
                       <Link href={`/orcamento/${orc.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-medium">{orc.solicitador}</p>
+                          <p className="flex items-center gap-2">
+                            <span className="truncate font-medium">{orc.solicitador}</span>
+                            <SeloStatus status={orc.status} className="shrink-0" />
+                          </p>
                           <p className="truncate text-xs text-muted-foreground">
                             nº {orc.id} · {formatarData(orc.dataProjeto)}
                             {orc.projeto && ` · ${orc.projeto}`}
