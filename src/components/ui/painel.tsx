@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { useAreaVisivel, useTravarRolagem } from "@/lib/use-modal-mobile";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,15 +34,20 @@ export function Painel({
     fechar.current = onFechar;
   });
 
+  useTravarRolagem(aberto);
+  const areaVisivel = useAreaVisivel();
+
   useEffect(() => {
     if (!aberto) return;
     const anterior = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
-    // foca o primeiro campo (ou o próprio painel)
-    const primeiro = painel.current?.querySelector<HTMLElement>("input, select, textarea, button:not([data-fechar])");
-    (primeiro ?? painel.current)?.focus();
+    // Com mouse/teclado: já foca o primeiro campo. No celular: foca só o painel,
+    // para o teclado não abrir sozinho e cobrir metade da tela.
+    const temMouse = window.matchMedia("(pointer: fine)").matches;
+    const primeiro = temMouse
+      ? painel.current?.querySelector<HTMLElement>("input, select, textarea, button:not([data-fechar])")
+      : null;
+    (primeiro ?? painel.current)?.focus({ preventScroll: true });
 
     const aoTeclar = (e: KeyboardEvent) => {
       if (e.key === "Escape") fechar.current();
@@ -49,16 +55,19 @@ export function Painel({
     document.addEventListener("keydown", aoTeclar);
     return () => {
       document.removeEventListener("keydown", aoTeclar);
-      document.body.style.overflow = overflow;
-      anterior?.focus?.();
+      anterior?.focus?.({ preventScroll: true });
     };
   }, [aberto]);
 
   if (!aberto) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-black/40 animate-in fade-in" onClick={onFechar} aria-hidden />
+    // Ocupa só a área visível: com o teclado aberto, o painel fica logo acima dele.
+    <div
+      className="fixed inset-x-0 top-0 z-50 flex h-dvh items-end justify-center sm:items-center sm:p-4"
+      style={areaVisivel ? { top: areaVisivel.top, height: areaVisivel.height } : undefined}
+    >
+      <div className="absolute inset-0 bg-black/50 animate-in fade-in" onClick={onFechar} aria-hidden />
       <div
         ref={painel}
         role="dialog"
@@ -66,7 +75,7 @@ export function Painel({
         aria-labelledby={idTitulo}
         tabIndex={-1}
         className={cn(
-          "relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-card shadow-2xl outline-none sm:max-w-md sm:rounded-2xl",
+          "relative flex max-h-[calc(100%-0.75rem)] w-full flex-col rounded-t-2xl bg-card shadow-2xl outline-none sm:max-w-md sm:rounded-2xl",
           "animate-in slide-in-from-bottom-8 fade-in duration-200",
         )}
       >
@@ -88,7 +97,7 @@ export function Painel({
             <X className="size-5" />
           </button>
         </div>
-        <div className={cn("overflow-y-auto px-5", rodape ? "pb-4" : "pb-[max(env(safe-area-inset-bottom),1.25rem)]")}>
+        <div className={cn("overflow-y-auto overscroll-contain px-5",rodape ? "pb-4" : "pb-[max(env(safe-area-inset-bottom),1.25rem)]")}>
           {children}
         </div>
         {rodape && (
