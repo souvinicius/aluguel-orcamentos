@@ -1,77 +1,76 @@
 # 📦 Sistema de Orçamentos para Locação de Equipamentos Audiovisuais
 
-Este projeto foi desenvolvido para resolver uma necessidade real de um profissional da área de **locação de equipamentos audiovisuais**, que precisava de uma forma **rápida, simples e acessível** de gerar orçamentos completos, diretamente pelo navegador.
-
-A solução foi criar uma **aplicação web**, acessível de qualquer dispositivo, sem necessidade de instalação de app ou uso de computador.
-
----
+Aplicação web (mobile-first) para gerar orçamentos de locação de equipamentos audiovisuais de forma rápida, direto do navegador, com PDF pronto para enviar ao cliente.
 
 ## 🚀 Funcionalidades
 
-- Listagem de equipamentos com categorias e preços
-- Seleção de equipamentos e quantidades
-- Definição do número de diárias
-- Aplicação de desconto percentual
-- Preenchimento dos dados do cliente e do projeto
-- Cálculo automático dos valores
-- Geração de **PDF com o orçamento completo**
-- Armazenamento dos orçamentos no banco de dados
-- Tela de **histórico de orçamentos** (em desenvolvimento)
+- Catálogo de equipamentos com busca (ignora acentos) e filtro por categoria
+- Carrinho que fica salvo no navegador (sobrevive a F5)
+- Número de diárias e desconto percentual
+- Dados do cliente com validação (campos obrigatórios, telefone, ordem das datas)
+- Orçamento salvo no banco, com página própria (`/orcamento/:id`)
+- PDF do orçamento, inclusive de orçamentos antigos pelo histórico
 
----
+## 🔄 Fluxo
 
-## 🔄 Fluxo do Sistema
+1. `/` — escolher equipamentos e quantidades
+2. `/orcamento` — revisar itens, diárias e desconto; preencher dados do cliente
+3. `/orcamento/:id` — orçamento salvo, com botão para gerar o PDF
+4. `/historico` — lista de orçamentos, com acesso aos detalhes e ao PDF
 
-1. Seleção dos equipamentos e quantidades
-2. Definição do número de diárias e desconto
-3. Preenchimento dos dados da locação
-4. Geração do PDF com todos os detalhes do orçamento
+## 🧮 Regra de cálculo
 
----
+Tudo passa por `src/features/orcamento/calculo.ts` (tela, PDF e banco usam a mesma função):
 
-## 🛠️ Tecnologias Utilizadas
+```
+subtotal do item = valor da diária × quantidade × diárias
+valor bruto      = soma dos subtotais
+total            = valor bruto − desconto (%)
+```
 
-- **Next.js (App Router)**
-- **React**
-- **TypeScript**
-- **Supabase** (Database + API)
-- **Vercel** (Deploy)
-- **pdfMake** (geração de PDF)
+## 🗂️ Estrutura
 
----
+```
+src/
+├── app/                      # só rotas (páginas finas)
+├── components/               # componentes compartilhados (BottomNav, MensagemErro)
+├── features/
+│   ├── catalogo/             # equipamentos: API + tela do catálogo
+│   ├── orcamento/            # cálculo, validação, carrinho, API, PDF e telas
+│   └── historico/            # tela do histórico
+└── lib/
+    ├── supabase/             # cliente e tipos do banco
+    ├── formatacao.ts         # moeda, data, telefone
+    ├── empresa.ts            # dados da empresa no PDF
+    └── use-consulta.ts       # hook de carregamento com loading/erro
+```
 
-## 📌 Observações Importantes
+## 🛠️ Tecnologias
 
-- O sistema **não possui autenticação** no momento
-- O acesso é direto via navegador
-- As regras de segurança são controladas via **Row Level Security (RLS)** no Supabase
-- A tela de histórico de orçamentos ainda está em desenvolvimento
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Supabase · Zustand · pdfmake · Vitest
 
----
+## ▶️ Rodando localmente
 
-## ▶️ Rodando o projeto localmente
-
-### 1. Clonar o repositório
-
-git clone <url-do-repositorio>
-cd aluguel-orcamentos
-
-### 2. Instalar dependências
-
+```bash
 pnpm install
+```
 
-# ou
+Crie um `.env.local` na raiz:
 
-npm install
+```
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+```
 
-### 3. Configurar variáveis de ambiente
+```bash
+pnpm dev         # http://localhost:3000
+pnpm test        # testes unitários
+pnpm typecheck   # checagem de tipos
+pnpm lint        # ESLint
+pnpm build       # build de produção
+```
 
-- Crie um arquivo .env.local na raiz do projeto e adicione:
+## 📌 Observações
 
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-### 4. Rodar o projeto
-
-pnpm dev
-A aplicação estará disponível em http://localhost:3000
+- Ainda **não há autenticação**; o acesso ao banco é controlado só pelo RLS do Supabase (prevista para a Fase 2).
+- O salvamento do orçamento e dos itens ainda não é uma transação no banco (também Fase 2).

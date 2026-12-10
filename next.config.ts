@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return [
+      // Rota antiga, que dependia de dados no localStorage.
+      { source: "/equipamentos/resumao", destination: "/historico", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import BottomNav from "@/components/ui/BottomNav";
+import BottomNav from "@/components/BottomNav";
+import { CarrinhoHidratador } from "@/features/orcamento/components/CarrinhoHidratador";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,19 +19,14 @@ export const metadata: Metadata = {
   description: "Gerenciamento de orçamentos e equipamentos",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <CarrinhoHidratador />
         {children}
+        <BottomNav />
       </body>
-      <BottomNav />
     </html>
   );
 }
