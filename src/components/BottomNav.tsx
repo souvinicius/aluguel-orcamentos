@@ -2,20 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Home as HomeIcon, LogOut } from "lucide-react";
+import { History, LogOut, Package } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/features/auth/auth-store";
+import { totalDeItens, useCarrinho } from "@/features/orcamento/carrinho-store";
 
 const ITENS = [
   {
-    rotulo: "Equipamentos",
+    rotulo: "Catálogo",
     href: "/",
-    icone: <HomeIcon size={20} />,
+    Icone: Package,
     ativo: (p: string) => p === "/" || p === "/orcamento",
   },
   {
     rotulo: "Histórico",
     href: "/historico",
-    icone: <FileText size={20} />,
+    Icone: History,
     ativo: (p: string) => p.startsWith("/historico") || /^\/orcamento\/\d+/.test(p),
   },
 ];
@@ -23,35 +25,48 @@ const ITENS = [
 export default function BottomNav() {
   const pathname = usePathname();
   const sair = useAuth((s) => s.sair);
+  const noCarrinho = useCarrinho((s) => totalDeItens(s.quantidades));
 
   const confirmarSaida = () => {
     if (window.confirm("Sair da conta?")) void sair();
   };
 
+  const estiloItem = "relative flex h-full flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium";
+
   return (
-    <nav className="bottom-navigation" aria-label="Navegação principal">
-      <ul className="flex justify-around">
-        {ITENS.map((item) => {
-          const ativo = item.ativo(pathname);
+    <nav
+      aria-label="Navegação principal"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+    >
+      <ul className="mx-auto flex h-[var(--altura-nav)] max-w-2xl">
+        {ITENS.map(({ rotulo, href, Icone, ativo }) => {
+          const atual = ativo(pathname);
           return (
-            <li key={item.href} className="flex-1">
+            <li key={href} className="flex flex-1">
               <Link
-                href={item.href}
-                aria-current={ativo ? "page" : undefined}
-                className={`flex flex-col items-center py-2 ${
-                  ativo ? "text-blue-600 font-semibold" : "text-gray-600"
-                }`}
+                href={href}
+                aria-current={atual ? "page" : undefined}
+                className={cn(estiloItem, atual ? "text-primary" : "text-muted-foreground")}
               >
-                {item.icone}
-                <span className="text-xs mt-1">{item.rotulo}</span>
+                <span className={cn("relative rounded-full px-4 py-1 transition", atual && "bg-accent")}>
+                  <Icone className="size-5" />
+                  {href === "/" && noCarrinho > 0 && (
+                    <span className="tabular absolute -top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                      {noCarrinho}
+                    </span>
+                  )}
+                </span>
+                {rotulo}
               </Link>
             </li>
           );
         })}
-        <li className="flex-1">
-          <button onClick={confirmarSaida} className="flex w-full flex-col items-center py-2 text-gray-600">
-            <LogOut size={20} />
-            <span className="text-xs mt-1">Sair</span>
+        <li className="flex flex-1">
+          <button onClick={confirmarSaida} className={cn(estiloItem, "text-muted-foreground")}>
+            <span className="rounded-full px-4 py-1">
+              <LogOut className="size-5" />
+            </span>
+            Sair
           </button>
         </li>
       </ul>

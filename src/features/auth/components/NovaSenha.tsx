@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Campo } from "@/components/ui/campo";
+import { Input } from "@/components/ui/input";
 import { getSupabase } from "@/lib/supabase/client";
 import { useAuth } from "../auth-store";
 import { traduzirErroAuth } from "../mensagens";
+import { Aviso, MolduraAuth } from "./MolduraAuth";
 
 /** Mostrada depois que o usuário abre o link de "esqueci minha senha". */
 export function NovaSenha() {
@@ -23,33 +28,24 @@ export function NovaSenha() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <form onSubmit={enviar} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-md">
-        <h1 className="text-center text-xl font-bold">Criar nova senha</h1>
-        <input
-          type="password"
-          required
-          minLength={6}
-          autoComplete="new-password"
-          aria-label="Nova senha"
-          placeholder="Nova senha (mín. 6 caracteres)"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2"
-        />
-        {erro && (
-          <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {erro}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={enviando}
-          className="w-full rounded-lg bg-blue-600 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-        >
+    <MolduraAuth subtitulo="Crie uma nova senha">
+      <form onSubmit={enviar} className="space-y-4">
+        <Campo id="nova-senha" rotulo="Nova senha" dica="Mínimo de 6 caracteres.">
+          <Input
+            type="password"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
+        </Campo>
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
+        <Button type="submit" size="lg" className="w-full" disabled={enviando}>
+          {enviando && <Loader2 className="animate-spin" />}
           {enviando ? "Salvando..." : "Salvar senha"}
-        </button>
+        </Button>
       </form>
-    </main>
+    </MolduraAuth>
   );
 }

@@ -1,15 +1,20 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Campo } from "@/components/ui/campo";
+import { Input } from "@/components/ui/input";
 import { getSupabase } from "@/lib/supabase/client";
 import { erroDoLinkNaUrl, traduzirErroAuth } from "../mensagens";
+import { Aviso, MolduraAuth } from "./MolduraAuth";
 
 type Modo = "entrar" | "criar" | "esqueci";
 
-const TITULOS: Record<Modo, string> = {
-  entrar: "Entrar",
-  criar: "Primeiro acesso",
-  esqueci: "Recuperar senha",
+const TEXTOS: Record<Modo, { subtitulo: string; botao: string }> = {
+  entrar: { subtitulo: "Entre com seu e-mail e senha", botao: "Entrar" },
+  criar: { subtitulo: "Primeiro acesso: crie sua senha", botao: "Criar conta" },
+  esqueci: { subtitulo: "Enviaremos um link para criar uma nova senha", botao: "Enviar link" },
 };
 
 export function TelaLogin() {
@@ -74,86 +79,59 @@ export function TelaLogin() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <form onSubmit={enviar} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-md">
-        <div className="text-center">
-          <h1 className="text-xl font-bold">Orçamentos</h1>
-          <p className="text-sm text-gray-500">{TITULOS[modo]}</p>
-        </div>
+    <MolduraAuth subtitulo={TEXTOS[modo].subtitulo}>
+      <form onSubmit={enviar} className="space-y-4">
+        {aviso && <Aviso tipo="sucesso">{aviso}</Aviso>}
 
-        {aviso && <p className="rounded-md bg-green-50 p-3 text-sm text-green-800">{aviso}</p>}
-
-        <div className="space-y-1">
-          <label htmlFor="email" className="text-sm font-medium">
-            E-mail
-          </label>
-          <input
-            id="email"
+        <Campo id="email" rotulo="E-mail">
+          <Input
             type="email"
             required
             autoComplete="email"
+            inputMode="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2"
           />
-        </div>
+        </Campo>
 
         {modo !== "esqueci" && (
-          <div className="space-y-1">
-            <label htmlFor="senha" className="text-sm font-medium">
-              {modo === "criar" ? "Crie uma senha (mín. 6 caracteres)" : "Senha"}
-            </label>
-            <input
-              id="senha"
+          <Campo id="senha" rotulo={modo === "criar" ? "Crie uma senha" : "Senha"} dica={modo === "criar" ? "Mínimo de 6 caracteres." : undefined}>
+            <Input
               type="password"
               required
               minLength={6}
               autoComplete={modo === "criar" ? "new-password" : "current-password"}
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2"
             />
-          </div>
+          </Campo>
         )}
 
-        {erro && (
-          <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {erro}
-          </p>
-        )}
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
-        <button
-          type="submit"
-          disabled={enviando}
-          className="w-full rounded-lg bg-blue-600 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-        >
-          {enviando
-            ? "Aguarde..."
-            : modo === "entrar"
-              ? "Entrar"
-              : modo === "criar"
-                ? "Criar conta"
-                : "Enviar link"}
-        </button>
-
-        <div className="flex flex-col items-center gap-1 text-sm">
-          {modo !== "entrar" && (
-            <button type="button" onClick={() => trocarModo("entrar")} className="text-blue-600 hover:underline">
-              Já tenho conta — entrar
-            </button>
-          )}
-          {modo !== "criar" && (
-            <button type="button" onClick={() => trocarModo("criar")} className="text-blue-600 hover:underline">
-              Primeiro acesso? Criar conta
-            </button>
-          )}
-          {modo !== "esqueci" && (
-            <button type="button" onClick={() => trocarModo("esqueci")} className="text-gray-500 hover:underline">
-              Esqueci minha senha
-            </button>
-          )}
-        </div>
+        <Button type="submit" size="lg" className="w-full" disabled={enviando}>
+          {enviando && <Loader2 className="animate-spin" />}
+          {enviando ? "Aguarde..." : TEXTOS[modo].botao}
+        </Button>
       </form>
-    </main>
+
+      <div className="mt-4 flex flex-col items-center gap-1 border-t pt-4 text-sm">
+        {modo !== "entrar" && (
+          <Button variant="link" size="sm" onClick={() => trocarModo("entrar")}>
+            Já tenho conta — entrar
+          </Button>
+        )}
+        {modo !== "criar" && (
+          <Button variant="link" size="sm" onClick={() => trocarModo("criar")}>
+            Primeiro acesso? Criar conta
+          </Button>
+        )}
+        {modo !== "esqueci" && (
+          <Button variant="link" size="sm" className="text-muted-foreground" onClick={() => trocarModo("esqueci")}>
+            Esqueci minha senha
+          </Button>
+        )}
+      </div>
+    </MolduraAuth>
   );
 }

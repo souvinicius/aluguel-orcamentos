@@ -4,97 +4,230 @@ import type { Orcamento } from "./types";
 
 type Celula = string | number | Record<string, unknown>;
 
-/** Monta a definição do documento pdfmake. Função pura, sem efeitos — fácil de testar. */
-export function montarDocumentoPdf(orcamento: Orcamento) {
+const COR = {
+  primaria: "#3446d1",
+  texto: "#1c2033",
+  suave: "#6b7085",
+  borda: "#e3e5ee",
+  fundo: "#f4f5fa",
+} as const;
+
+/** Data de hoje (fuso de Brasília) no formato AAAA-MM-DD. */
+function hojeEmBrasilia(agora: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+}
+
+function rotulo(texto: string): Celula {
+  return { text: texto.toUpperCase(), fontSize: 7.5, bold: true, color: COR.suave, characterSpacing: 0.6 };
+}
+
+function blocoInfo(titulo: string, linhas: [string, string][]): Celula {
+  return {
+    stack: [
+      { ...(rotulo(titulo) as object), margin: [0, 0, 0, 6] },
+      {
+        table: {
+          widths: ["auto", "*"],
+          body: linhas.map(([k, v]) => [
+            { text: k, color: COR.suave, fontSize: 9 },
+            { text: v, fontSize: 9.5, bold: true },
+          ]),
+        },
+        layout: { defaultBorder: false, paddingLeft: () => 0, paddingRight: () => 8, paddingTop: () => 2, paddingBottom: () => 2 },
+      },
+    ],
+  };
+}
+
+/** Monta a definição do documento pdfmake. Função pura (testável). */
+export function montarDocumentoPdf(orcamento: Orcamento, emitidoEm: Date = new Date()) {
   const { cliente, diarias, itens } = orcamento;
   const rotuloDiarias = diarias === 1 ? "1 diária" : `${diarias} diárias`;
 
   const linhasItens: Celula[][] = itens.map((item) => [
-    item.nome,
+    { text: item.nome },
     { text: String(item.quantidade), alignment: "center" },
     { text: formatarMoeda(item.precoDiaria), alignment: "right" },
-    { text: formatarMoeda(item.subtotal), alignment: "right" },
+    { text: formatarMoeda(item.subtotal), alignment: "right", bold: true },
   ]);
 
-  const linhasTotais: Celula[][] = [["Valor bruto", { text: formatarMoeda(orcamento.valorBruto), alignment: "right" }]];
+  const linhasTotais: Celula[][] = [
+    [{ text: "Valor bruto", color: COR.suave }, { text: formatarMoeda(orcamento.valorBruto), alignment: "right" }],
+  ];
   if (orcamento.valorDesconto > 0) {
     linhasTotais.push([
-      `Desconto (${orcamento.descontoPercentual}%)`,
+      { text: `Desconto (${orcamento.descontoPercentual}%)`, color: COR.suave },
       { text: `− ${formatarMoeda(orcamento.valorDesconto)}`, alignment: "right" },
     ]);
   }
-  linhasTotais.push([
-    { text: "Valor total a pagar", bold: true },
-    { text: formatarMoeda(orcamento.valorTotal), bold: true, alignment: "right" },
-  ]);
 
   return {
-    info: { title: `Orçamento nº ${orcamento.id} – ${cliente.solicitador}` },
+    pageSize: "A4",
+    pageMargins: [40, 40, 40, 56],
+    info: { title: `Orçamento nº ${orcamento.id} – ${cliente.solicitador}`, author: EMPRESA.razaoSocial },
+    defaultStyle: { fontSize: 10, color: COR.texto, lineHeight: 1.15 },
+
+    footer: (paginaAtual: number, totalPaginas: number) => ({
+      margin: [40, 16, 40, 0],
+      columns: [
+        { text: `${EMPRESA.razaoSocial} · CNPJ ${EMPRESA.cnpj}`, fontSize: 7.5, color: COR.suave },
+        { text: `Página ${paginaAtual} de ${totalPaginas}`, fontSize: 7.5, color: COR.suave, alignment: "right" },
+      ],
+    }),
+
     content: [
+      // Cabeçalho
       {
-        margin: [0, 0, 0, 20],
-        stack: [
-          { text: EMPRESA.razaoSocial, bold: true, alignment: "center" },
-          { text: `CNPJ: ${EMPRESA.cnpj}`, alignment: "center" },
+        columns: [
+          {
+            width: "*",
+            stack: [
+              { text: EMPRESA.razaoSocial, bold: true, fontSize: 12 },
+              { text: `CNPJ ${EMPRESA.cnpj}`, fontSize: 9, color: COR.suave, margin: [0, 2, 0, 0] },
+            ],
+          },
+          {
+            width: "auto",
+            alignment: "right",
+            stack: [
+              { text: "ORÇAMENTO", bold: true, fontSize: 16, color: COR.primaria, characterSpacing: 1 },
+              { text: `Nº ${orcamento.id}`, fontSize: 10, bold: true, margin: [0, 2, 0, 0] },
+              { text: `Emitido em ${formatarData(hojeEmBrasilia(emitidoEm))}`, fontSize: 8.5, color: COR.suave },
+            ],
+          },
         ],
       },
-      { text: "ORÇAMENTO DE LOCAÇÃO DE EQUIPAMENTOS", style: "header" },
-      { text: `Nº ${orcamento.id}`, alignment: "center", margin: [0, 4, 0, 0] },
       {
-        margin: [0, 20, 0, 20],
-        table: {
-          widths: ["auto", "*"],
-          body: [
-            ["Solicitador:", cliente.solicitador],
-            ["Telefone:", cliente.telefone || "—"],
-            ["Projeto:", cliente.projeto || "—"],
-            ["Data de Saída:", formatarData(cliente.dataSaida)],
-            ["Data do Projeto:", formatarData(cliente.dataProjeto)],
-            ["Data de Devolução:", formatarData(cliente.dataDevolucao)],
-            ["Período:", rotuloDiarias],
-          ],
-        },
-        layout: "noBorders",
+        canvas: [{ type: "rect", x: 0, y: 0, w: 515, h: 3, color: COR.primaria }],
+        margin: [0, 12, 0, 18],
       },
+
+      // Cliente e período
+      {
+        columns: [
+          blocoInfo("Cliente", [
+            ["Solicitante", cliente.solicitador],
+            ["Telefone", cliente.telefone || "—"],
+            ["Projeto", cliente.projeto || "—"],
+          ]),
+          blocoInfo("Período", [
+            ["Saída", formatarData(cliente.dataSaida)],
+            ["Dia do projeto", formatarData(cliente.dataProjeto)],
+            ["Devolução", formatarData(cliente.dataDevolucao)],
+            ["Diárias", rotuloDiarias],
+          ]),
+        ],
+        columnGap: 24,
+        margin: [0, 0, 0, 20],
+      },
+
+      // Itens
       {
         table: {
           headerRows: 1,
-          widths: ["*", "auto", "auto", "auto"],
+          dontBreakRows: true,
+          widths: ["*", 36, 78, 92],
           body: [
             [
-              { text: "Equipamento", style: "tableHeader" },
-              { text: "Qtd.", style: "tableHeader", alignment: "center" },
-              { text: "Valor/diária", style: "tableHeader", alignment: "right" },
-              { text: `Subtotal (${rotuloDiarias})`, style: "tableHeader", alignment: "right" },
+              { text: "Equipamento", style: "cabecalhoTabela" },
+              { text: "Qtd.", style: "cabecalhoTabela", alignment: "center" },
+              { text: "Valor/diária", style: "cabecalhoTabela", alignment: "right" },
+              { text: `Subtotal (${rotuloDiarias})`, style: "cabecalhoTabela", alignment: "right" },
             ],
             ...linhasItens,
           ],
         },
-        layout: "lightHorizontalLines",
+        layout: {
+          fillColor: (linha: number) => (linha === 0 ? COR.primaria : linha % 2 === 0 ? COR.fundo : null),
+          hLineWidth: () => 0,
+          vLineWidth: () => 0,
+          paddingLeft: () => 8,
+          paddingRight: () => 8,
+          paddingTop: () => 6,
+          paddingBottom: () => 6,
+        },
       },
+
+      // Totais
       {
-        margin: [0, 20, 0, 0],
-        table: { widths: ["*", "auto"], body: linhasTotais },
-        layout: "lightHorizontalLines",
+        columns: [
+          { width: "*", text: "" },
+          {
+            width: 230,
+            stack: [
+              {
+                table: { widths: ["*", "auto"], body: linhasTotais },
+                layout: {
+                  defaultBorder: false,
+                  paddingLeft: () => 8,
+                  paddingRight: () => 8,
+                  paddingTop: () => 3,
+                  paddingBottom: () => 3,
+                },
+              },
+              {
+                table: {
+                  widths: ["*", "auto"],
+                  body: [
+                    [
+                      { text: "Total a pagar", bold: true, color: "#ffffff", fontSize: 11 },
+                      {
+                        text: formatarMoeda(orcamento.valorTotal),
+                        bold: true,
+                        color: "#ffffff",
+                        fontSize: 13,
+                        alignment: "right",
+                      },
+                    ],
+                  ],
+                },
+                layout: {
+                  fillColor: () => COR.texto,
+                  defaultBorder: false,
+                  paddingLeft: () => 10,
+                  paddingRight: () => 10,
+                  paddingTop: () => 8,
+                  paddingBottom: () => 8,
+                },
+                margin: [0, 4, 0, 0],
+              },
+            ],
+          },
+        ],
+        margin: [0, 14, 0, 0],
       },
-      { text: "Observações:", style: "subheader", margin: [0, 20, 0, 5] },
+
+      // Observações e assinatura
       {
-        text: `Este orçamento é válido por ${EMPRESA.validadeOrcamentoDias} dias. Valores sujeitos a alteração sem aviso prévio.`,
-        fontSize: 10,
-        italics: true,
-      },
-      {
-        text: "____________________________________\nAssinatura do Cliente",
-        alignment: "center",
-        margin: [0, 50, 0, 0],
+        unbreakable: true,
+        stack: [
+          { ...(rotulo("Observações") as object), margin: [0, 28, 0, 4] },
+          {
+            text: `Este orçamento é válido por ${EMPRESA.validadeOrcamentoDias} dias a partir da emissão. Valores sujeitos a alteração sem aviso prévio.`,
+            fontSize: 9,
+            color: COR.suave,
+          },
+          {
+            margin: [0, 56, 0, 0],
+            columns: [
+              { width: "*", text: "" },
+              {
+                width: 220,
+                stack: [
+                  { canvas: [{ type: "line", x1: 0, y1: 0, x2: 220, y2: 0, lineWidth: 0.8, lineColor: COR.suave }] },
+                  { text: "Assinatura do cliente", alignment: "center", fontSize: 9, color: COR.suave, margin: [0, 4, 0, 0] },
+                ],
+              },
+              { width: "*", text: "" },
+            ],
+          },
+        ],
       },
     ],
+
     styles: {
-      header: { fontSize: 18, bold: true, alignment: "center" },
-      subheader: { fontSize: 12, bold: true },
-      tableHeader: { bold: true, fontSize: 11 },
+      cabecalhoTabela: { bold: true, fontSize: 8.5, color: "#ffffff" },
     },
-    defaultStyle: { fontSize: 11 },
   };
 }
 

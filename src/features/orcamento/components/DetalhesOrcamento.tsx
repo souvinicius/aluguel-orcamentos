@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { CalendarDays, Phone, Plus } from "lucide-react";
+import { Cabecalho } from "@/components/Cabecalho";
 import { MensagemErro } from "@/components/MensagemErro";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ListaCarregando } from "@/components/ui/skeleton";
 import { formatarData, formatarMoeda } from "@/lib/formatacao";
 import { useConsulta } from "@/lib/use-consulta";
 import { buscarOrcamento } from "../api";
@@ -13,72 +18,120 @@ const carregar = (id: string) => buscarOrcamento(Number(id));
 export function DetalhesOrcamento({ id }: { id: string }) {
   const { dados: orcamento, carregando, erro, recarregar } = useConsulta(id, carregar);
 
-  if (erro) return <MensagemErro mensagem={erro} onTentarNovamente={recarregar} />;
-  if (carregando || !orcamento) return <p className="mt-10 text-center text-gray-500">Carregando...</p>;
+  const cabecalho = (
+    <Cabecalho
+      titulo={`Orçamento nº ${id}`}
+      subtitulo={orcamento?.cliente.solicitador}
+      voltarPara="/historico"
+    />
+  );
 
-  const { cliente } = orcamento;
+  if (erro) return (<>{cabecalho}<MensagemErro mensagem={erro} onTentarNovamente={recarregar} /></>);
+  if (carregando || !orcamento) {
+    return (
+      <>
+        {cabecalho}
+        <main className="mx-auto max-w-2xl px-4 pt-4">
+          <ListaCarregando itens={3} altura="h-32" />
+        </main>
+      </>
+    );
+  }
+
+  const { cliente, diarias } = orcamento;
+  const telefone = cliente.telefone.replace(/\D/g, "");
 
   return (
-    <div className="resumo-container animate-fade-in">
-      <h1 className="titulo-catalogo">Orçamento nº {orcamento.id}</h1>
+    <>
+      {cabecalho}
+      <main className="pb-com-nav-e-barra mx-auto max-w-2xl space-y-4 px-4 pt-4">
+        {/* Total */}
+        <Card className="bg-foreground text-background">
+          <CardContent>
+            <p className="text-xs opacity-70">Valor total</p>
+            <p className="tabular text-3xl font-bold tracking-tight">{formatarMoeda(orcamento.valorTotal)}</p>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs opacity-75">
+              <span className="tabular">Bruto {formatarMoeda(orcamento.valorBruto)}</span>
+              {orcamento.valorDesconto > 0 && (
+                <span className="tabular">
+                  Desconto {orcamento.descontoPercentual}% (− {formatarMoeda(orcamento.valorDesconto)})
+                </span>
+              )}
+              <span>
+                {diarias} {diarias === 1 ? "diária" : "diárias"}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
 
-      <section className="resumo-section">
-        <h2>Informações do Cliente</h2>
-        <ul>
-          <li><strong>Solicitador:</strong> {cliente.solicitador}</li>
-          <li><strong>Telefone:</strong> {cliente.telefone || "—"}</li>
-          <li><strong>Projeto:</strong> {cliente.projeto || "—"}</li>
-          <li><strong>Data Projeto:</strong> {formatarData(cliente.dataProjeto)}</li>
-          <li><strong>Data Saída:</strong> {formatarData(cliente.dataSaida)}</li>
-          <li><strong>Data Devolução:</strong> {formatarData(cliente.dataDevolucao)}</li>
-          <li><strong>Diárias:</strong> {orcamento.diarias}</li>
-        </ul>
-      </section>
+        {/* Cliente e período */}
+        <Card>
+          <CardContent className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <Info rotulo="Solicitante" valor={cliente.solicitador} className="col-span-2" />
+            <Info rotulo="Projeto" valor={cliente.projeto || "—"} />
+            <Info
+              rotulo="Telefone"
+              valor={
+                telefone ? (
+                  <a href={`tel:${telefone}`} className="inline-flex items-center gap-1 text-primary">
+                    <Phone className="size-3.5" /> {cliente.telefone}
+                  </a>
+                ) : (
+                  "—"
+                )
+              }
+            />
+            <div className="col-span-2 grid grid-cols-3 gap-2 rounded-lg bg-muted/60 p-3">
+              <Info rotulo="Saída" valor={formatarData(cliente.dataSaida)} />
+              <Info rotulo="Projeto" valor={formatarData(cliente.dataProjeto)} />
+              <Info rotulo="Devolução" valor={formatarData(cliente.dataDevolucao)} />
+            </div>
+          </CardContent>
+        </Card>
 
-      <section className="resumo-section">
-        <h2>Itens Selecionados</h2>
-        <table className="resumo-tabela">
-          <thead>
-            <tr>
-              <th>Qtd</th>
-              <th>Descrição</th>
-              <th>Valor/diária</th>
-              <th>Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
+        {/* Itens */}
+        <Card>
+          <CardHeader titulo="Equipamentos" descricao={`${orcamento.itens.length} itens`} />
+          <ul className="divide-y">
             {orcamento.itens.map((item) => (
-              <tr key={item.id}>
-                <td>{item.quantidade}</td>
-                <td>{item.nome}</td>
-                <td>{formatarMoeda(item.precoDiaria)}</td>
-                <td>{formatarMoeda(item.subtotal)}</td>
-              </tr>
+              <li key={item.id} className="flex items-start gap-3 px-4 py-3">
+                <span className="tabular mt-0.5 grid h-6 min-w-6 place-items-center rounded-md bg-accent px-1.5 text-xs font-semibold text-accent-foreground">
+                  {item.quantidade}×
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="leading-snug font-medium">{item.nome}</p>
+                  <p className="tabular text-xs text-muted-foreground">{formatarMoeda(item.precoDiaria)} / diária</p>
+                </div>
+                <span className="tabular text-sm font-semibold">{formatarMoeda(item.subtotal)}</span>
+              </li>
             ))}
-          </tbody>
-        </table>
-      </section>
+          </ul>
+        </Card>
 
-      <section className="total-container">
-        <p className="texto-semdesconto">
-          <strong>Valor sem desconto:</strong> {formatarMoeda(orcamento.valorBruto)}
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <CalendarDays className="size-3.5" /> Projeto em {formatarData(cliente.dataProjeto)}
         </p>
-        {orcamento.valorDesconto > 0 && (
-          <p className="texto-desconto">
-            <strong>Desconto ({orcamento.descontoPercentual}%):</strong> − {formatarMoeda(orcamento.valorDesconto)}
-          </p>
-        )}
-        <p className="texto-totalcomdesconto">
-          <strong>Valor total a pagar:</strong> {formatarMoeda(orcamento.valorTotal)}
-        </p>
-      </section>
+      </main>
 
-      <div className="container-botoes">
-        <Link href="/" className="botao-voltar">
-          Novo orçamento
-        </Link>
-        <BotaoPdf orcamento={orcamento} className="botao-voltar" />
+      <div className="acima-da-nav fixed inset-x-0 z-30 border-t bg-background/90 px-4 py-3 backdrop-blur-md">
+        <div className="mx-auto flex max-w-2xl gap-2">
+          <Button asChild variant="outline" size="lg" className="flex-1">
+            <Link href="/">
+              <Plus /> Novo
+            </Link>
+          </Button>
+          <BotaoPdf orcamento={orcamento} size="lg" className="flex-[2]" />
+        </div>
       </div>
+    </>
+  );
+}
+
+function Info({ rotulo, valor, className }: { rotulo: string; valor: React.ReactNode; className?: string }) {
+  return (
+    <div className={className}>
+      <p className="text-xs text-muted-foreground">{rotulo}</p>
+      <div className="font-medium break-words">{valor}</div>
     </div>
   );
 }

@@ -1,31 +1,26 @@
 "use client";
 
+import { Plus } from "lucide-react";
+import { Contador } from "@/components/ui/contador";
 import { useCarrinho } from "../carrinho-store";
 
+/** "Adicionar" quando o item não está no orçamento; contador − n + quando está. */
 export function ControleQuantidade({ equipamentoId, nome }: { equipamentoId: number; nome: string }) {
   const quantidade = useCarrinho((s) => s.quantidades[equipamentoId] ?? 0);
-  const alterar = useCarrinho((s) => s.alterarQuantidade);
+  const definir = useCarrinho((s) => s.definirQuantidade);
 
-  return (
-    <div className="flex items-center gap-2">
+  if (quantidade === 0) {
+    return (
       <button
-        onClick={() => alterar(equipamentoId, -1)}
-        disabled={quantidade === 0}
-        aria-label={`Remover um ${nome}`}
-        className="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-40"
+        type="button"
+        onClick={() => definir(equipamentoId, 1)}
+        aria-label={`Adicionar ${nome}`}
+        className="grid size-10 place-items-center rounded-full border border-primary/25 bg-accent text-accent-foreground transition active:scale-90"
       >
-        –
+        <Plus className="size-5" />
       </button>
-      <span className="min-w-[24px] text-center" aria-live="polite">
-        {quantidade}
-      </span>
-      <button
-        onClick={() => alterar(equipamentoId, 1)}
-        aria-label={`Adicionar um ${nome}`}
-        className="px-3 py-1 bg-gray-800 text-white rounded-lg hover:bg-gray-900"
-      >
-        +
-      </button>
-    </div>
-  );
+    );
+  }
+
+  return <Contador valor={quantidade} onChange={(n) => definir(equipamentoId, n)} rotulo={`quantidade de ${nome}`} />;
 }

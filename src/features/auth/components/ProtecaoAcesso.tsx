@@ -1,9 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { iniciarAuth, useAuth } from "../auth-store";
+import { MolduraAuth } from "./MolduraAuth";
 import { NovaSenha } from "./NovaSenha";
 import { TelaLogin } from "./TelaLogin";
+
+function Carregando({ texto }: { texto: string }) {
+  return (
+    <div role="status" className="flex min-h-dvh items-center justify-center gap-2 text-sm text-muted-foreground">
+      <Loader2 className="size-4 animate-spin" />
+      {texto}
+    </div>
+  );
+}
 
 /** Só mostra o app para quem está logado e na lista de acesso. */
 export function ProtecaoAcesso({ children }: { children: React.ReactNode }) {
@@ -13,21 +25,21 @@ export function ProtecaoAcesso({ children }: { children: React.ReactNode }) {
     iniciarAuth();
   }, []);
 
-  if (carregando) return <p className="mt-20 text-center text-gray-500">Carregando...</p>;
+  if (carregando) return <Carregando texto="Carregando..." />;
   if (recuperandoSenha) return <NovaSenha />;
   if (!sessao) return <TelaLogin />;
-  if (autorizado === null) return <p className="mt-20 text-center text-gray-500">Verificando acesso...</p>;
+  if (autorizado === null) return <Carregando texto="Verificando acesso..." />;
 
   if (!autorizado) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-4 text-center">
-        <p>
-          A conta <strong>{sessao.user.email}</strong> não tem acesso a este sistema.
+      <MolduraAuth subtitulo="Acesso não liberado">
+        <p className="text-center text-sm">
+          A conta <strong className="break-all">{sessao.user.email}</strong> não tem acesso a este sistema.
         </p>
-        <button onClick={() => void sair()} className="rounded-lg bg-gray-800 px-4 py-2 text-white">
+        <Button variant="outline" className="mt-4 w-full" onClick={() => void sair()}>
           Sair
-        </button>
-      </main>
+        </Button>
+      </MolduraAuth>
     );
   }
 

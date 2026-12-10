@@ -21,7 +21,8 @@ const orcamento: Orcamento = {
 };
 
 describe("PDF do orçamento", () => {
-  const texto = JSON.stringify(montarDocumentoPdf(orcamento)).replace(/\\u00a0| /g, " ");
+  // 02:30 UTC de 11/12 ainda é dia 10/12 em Brasília
+  const texto = JSON.stringify(montarDocumentoPdf(orcamento, new Date("2026-12-11T02:30:00Z"))).replace(/\\u00a0| /g, " ");
 
   it("mostra o subtotal já com as diárias", () => {
     expect(texto).toContain("R$ 600,00");
@@ -35,6 +36,11 @@ describe("PDF do orçamento", () => {
 
   it("formata datas sem erro de fuso", () => {
     expect(texto).toContain("10/12/2026");
+  });
+
+  it("mostra o número e a data de emissão no fuso de Brasília", () => {
+    expect(texto).toContain("Nº 7");
+    expect(texto).toContain("Emitido em 10/12/2026");
   });
 
   it("gera um nome de arquivo legível", () => {

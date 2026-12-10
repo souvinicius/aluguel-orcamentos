@@ -1,18 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { FileDown, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { mensagemDeErro } from "@/lib/formatacao";
 import { baixarPdf } from "../pdf";
 import type { Orcamento } from "../types";
 
-interface Props {
+type PropsBotao = React.ComponentProps<typeof Button>;
+
+interface Props extends Omit<PropsBotao, "onClick"> {
   /** O orçamento pronto, ou uma função que o carrega (usada no histórico). */
   orcamento: Orcamento | (() => Promise<Orcamento>);
-  className?: string;
-  children?: React.ReactNode;
+  /** texto do botão; sem texto vira só ícone */
+  texto?: string;
 }
 
-export function BotaoPdf({ orcamento, className, children = "Gerar PDF" }: Props) {
+export function BotaoPdf({ orcamento, texto = "Baixar PDF", ...props }: Props) {
   const [gerando, setGerando] = useState(false);
 
   const gerar = async () => {
@@ -27,8 +31,9 @@ export function BotaoPdf({ orcamento, className, children = "Gerar PDF" }: Props
   };
 
   return (
-    <button onClick={gerar} disabled={gerando} className={className}>
-      {gerando ? "Gerando..." : children}
-    </button>
+    <Button onClick={gerar} disabled={gerando} aria-label={texto || "Baixar PDF"} {...props}>
+      {gerando ? <Loader2 className="animate-spin" /> : <FileDown />}
+      {texto && (gerando ? "Gerando..." : texto)}
+    </Button>
   );
 }
