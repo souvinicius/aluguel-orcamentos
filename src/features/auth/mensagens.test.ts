@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { traduzirErroAuth } from "./mensagens";
+import { erroDoLinkNaUrl, traduzirErroAuth } from "./mensagens";
+
+describe("erroDoLinkNaUrl", () => {
+  it("explica link de confirmação já usado", () => {
+    const hash =
+      "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired&sb=";
+    expect(erroDoLinkNaUrl(hash)).toContain("já foi usado ou expirou");
+  });
+
+  it("não acusa erro quando a URL não tem erro", () => {
+    expect(erroDoLinkNaUrl("")).toBeUndefined();
+    expect(erroDoLinkNaUrl("#access_token=abc&type=signup")).toBeUndefined();
+  });
+});
 
 describe("traduzirErroAuth", () => {
   it.each([

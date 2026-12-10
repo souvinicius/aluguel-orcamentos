@@ -1,3 +1,18 @@
+/**
+ * Lê o erro que o Supabase coloca na URL quando um link de e-mail falha
+ * (ex.: `#error=access_denied&error_code=otp_expired&...`). Retorna a mensagem
+ * em português, ou undefined se não houver erro.
+ */
+export function erroDoLinkNaUrl(hash: string): string | undefined {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const codigo = params.get("error_code");
+  if (!codigo && !params.get("error")) return undefined;
+  if (codigo === "otp_expired") {
+    return "Esse link já foi usado ou expirou. Se você já confirmou seu e-mail, é só entrar com sua senha.";
+  }
+  return traduzirErroAuth(params.get("error_description") ?? "O link de e-mail não funcionou.");
+}
+
 /** Traduz os erros do Supabase Auth para mensagens claras em português. */
 export function traduzirErroAuth(erro: unknown): string {
   const mensagem = erro instanceof Error ? erro.message : String(erro ?? "");

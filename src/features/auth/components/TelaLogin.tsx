@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { getSupabase } from "@/lib/supabase/client";
-import { traduzirErroAuth } from "../mensagens";
+import { erroDoLinkNaUrl, traduzirErroAuth } from "../mensagens";
 
 type Modo = "entrar" | "criar" | "esqueci";
 
@@ -17,8 +17,17 @@ export function TelaLogin() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [erro, setErro] = useState<string>();
+  // Link de e-mail com erro (ex.: confirmação clicada duas vezes) chega como #error=... na URL.
+  const [erro, setErro] = useState<string | undefined>(() =>
+    typeof window === "undefined" ? undefined : erroDoLinkNaUrl(window.location.hash),
+  );
   const [aviso, setAviso] = useState<string>();
+
+  useEffect(() => {
+    if (window.location.hash.includes("error")) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }, []);
 
   const trocarModo = (novo: Modo) => {
     setModo(novo);
