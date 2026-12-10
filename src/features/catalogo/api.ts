@@ -13,7 +13,7 @@ export function equipamentoDoBanco(linha: Linha<"equipamentos">): Equipamento {
   return {
     id: linha.id,
     nome: linha.nome,
-    categoria: linha.categoria,
+    categoria: linha.categoria?.trim() || "Sem categoria",
     precoDiaria: Number(linha.preco),
   };
 }

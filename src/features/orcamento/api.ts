@@ -73,8 +73,10 @@ export function montarOrcamento(
   itens: Linha<"orcamentos_itens">[],
   nomesEquipamentos: ReadonlyMap<number, string>,
 ): Orcamento {
-  const valorBruto = Number(linha.valor_bruto);
-  const valorTotal = Number(linha.valor_total);
+  // Valores podem vir nulos ou com sujeira de ponto flutuante em registros antigos.
+  const somaItens = itens.reduce((soma, item) => soma + Number(item.subtotal), 0);
+  const valorBruto = arredondarCentavos(Number(linha.valor_bruto ?? somaItens));
+  const valorTotal = arredondarCentavos(Number(linha.valor_total ?? valorBruto));
 
   return {
     id: linha.id,
