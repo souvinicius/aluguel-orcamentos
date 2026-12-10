@@ -5,12 +5,19 @@ import type { Orcamento } from "./types";
 type Celula = string | number | Record<string, unknown>;
 
 const COR = {
-  primaria: "#3446d1",
-  texto: "#1c2033",
-  suave: "#6b7085",
-  borda: "#e3e5ee",
-  fundo: "#f4f5fa",
+  primaria: "#23232b",
+  destaque: "#ffc83d",
+  texto: "#1c1c22",
+  suave: "#6b6b75",
+  fundo: "#f5f5f6",
 } as const;
+
+/** Símbolo da logo (refletor projetando luz), usado só no PDF. */
+export const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+<path d="M24 19 L58 5 L58 55 L24 41 Z" fill="${COR.destaque}"/>
+<rect x="3" y="15" width="23" height="30" rx="5" fill="${COR.primaria}"/>
+<rect x="10" y="45" width="9" height="11" rx="2" fill="${COR.primaria}"/>
+</svg>`;
 
 /** Data de hoje (fuso de Brasília) no formato AAAA-MM-DD. */
 function hojeEmBrasilia(agora: Date): string {
@@ -79,11 +86,14 @@ export function montarDocumentoPdf(orcamento: Orcamento, emitidoEm: Date = new D
       // Cabeçalho
       {
         columns: [
+          { width: 46, svg: LOGO_SVG, fit: [46, 46] },
           {
             width: "*",
+            margin: [10, 2, 0, 0],
             stack: [
-              { text: EMPRESA.razaoSocial, bold: true, fontSize: 12 },
-              { text: `CNPJ ${EMPRESA.cnpj}`, fontSize: 9, color: COR.suave, margin: [0, 2, 0, 0] },
+              { text: "JCPC", bold: true, fontSize: 20, characterSpacing: 0.8, color: COR.primaria },
+              { text: "locação audiovisual", fontSize: 8.5, characterSpacing: 1.2, color: COR.suave },
+              { text: `${EMPRESA.nomeExibicao} · CNPJ ${EMPRESA.cnpj}`, fontSize: 7.5, color: COR.suave, margin: [0, 5, 0, 0] },
             ],
           },
           {
@@ -98,7 +108,7 @@ export function montarDocumentoPdf(orcamento: Orcamento, emitidoEm: Date = new D
         ],
       },
       {
-        canvas: [{ type: "rect", x: 0, y: 0, w: 515, h: 3, color: COR.primaria }],
+        canvas: [{ type: "rect", x: 0, y: 0, w: 515, h: 3, color: COR.destaque }],
         margin: [0, 12, 0, 18],
       },
 

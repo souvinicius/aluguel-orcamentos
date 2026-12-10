@@ -46,6 +46,11 @@ describe("PDF do orçamento", () => {
     expect(texto).toContain("Emitido em 10/12/2026");
   });
 
+  it("tem a logo no cabeçalho", () => {
+    expect(texto).toContain("<svg");
+    expect(texto).toContain("locação audiovisual");
+  });
+
   it("gera um nome de arquivo legível", () => {
     expect(nomeArquivoPdf(orcamento)).toBe("orcamento-7-joao-da-silva.pdf");
   });
